@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Plan, Prisma } from '@prisma/client';
+import { queuePlanNotification } from '../../../infrastructure/mail/plan-notification.repository';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { PlanQueryDto } from '../dto/plan.dto';
 
@@ -58,6 +59,7 @@ export class PlanRepository {
         data,
       });
       if (!updated.count) return null;
+      if (data.status === 'CANCELLED') await queuePlanNotification(transaction, plan.id, 'CANCELLED');
       return transaction.plan.findUnique({ where: { id: plan.id }, include });
     });
   }

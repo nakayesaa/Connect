@@ -4,10 +4,9 @@ import './nav.css';
 const links = [
   { label: 'How it works', href: '#how-it-works' },
   { label: 'Explore plans', href: '#plans' },
-  { label: 'Log in', href: '/login' },
 ];
 
-export default function LandingNav() {
+export default function LandingNav({ signedIn }: { signedIn: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -43,7 +42,7 @@ export default function LandingNav() {
         <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
       </button>
       <nav id="connect-nav-links" className={`connect-nav-links ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-        {links.map((link) => (
+        {[...links, { label: signedIn ? "Account" : "Log in", href: signedIn ? "/account" : "/login" }].map((link) => (
           <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>
         ))}
       </nav>

@@ -16,10 +16,10 @@ const posters = [
   { src: badminton, name: 'Badminton night', position: 'badminton' },
 ];
 
-export default function Hero() {
+export default function Hero({ signedIn }: { signedIn: boolean }) {
   return (
     <section id="home" className="connect-hero" aria-labelledby="hero-title" style={{ backgroundImage: `url(${atmos})` }}>
-      <a className="connect-hero-login" href="/login">Log in</a>
+      <a className="connect-hero-login" href={signedIn ? "/account" : "/login"}>{signedIn ? "Account" : "Log in"}</a>
       <div className="connect-hero-artwork" aria-hidden="true">
         {posters.map(({ src, name, position }) => (
           <div key={position} className={`connect-hero-poster connect-hero-poster--${position}`}>

@@ -2,6 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { authApi, type User } from '../auth/auth-api';
 import './plans-app.css';
 
+const navigation = [
+  { id: 'explore', label: 'Explore', href: '/plans' },
+  { id: 'mine', label: 'My plans', href: '/my-plans' },
+  { id: 'committed', label: 'Commitments', href: '/my-commitments' },
+  { id: 'create', label: 'Create a plan', href: '/plans/new' },
+] as const;
+
 export function PlanShell({ children, active = 'explore' }: { children: ReactNode; active?: 'explore' | 'mine' | 'committed' | 'create' }) {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
@@ -13,14 +20,19 @@ export function PlanShell({ children, active = 'explore' }: { children: ReactNod
   return (
     <div className="plan-app">
       <aside className="plan-sidebar">
-        <a className="plan-wordmark" href="/">connect<span>.</span></a>
-        <nav aria-label="Application">
-          <a href="/plans" aria-current={active === 'explore' ? 'page' : undefined}>Explore</a>
-          <a href="/my-plans" aria-current={active === 'mine' ? 'page' : undefined}>My plans</a>
-          <a href="/my-commitments" aria-current={active === 'committed' ? 'page' : undefined}>Commitments</a>
-          <a href="/plans/new" aria-current={active === 'create' ? 'page' : undefined}>Create a plan</a>
+        <a className="plan-wordmark" href="/" aria-label="Connect home">c<span>.</span></a>
+        <nav className="plan-sidebar-nav" aria-label="Application">
+          {navigation.map(item => (
+            <a key={item.id} className="plan-nav-link" href={item.href} aria-label={item.label} aria-current={active === item.id ? 'page' : undefined}>
+              <span className={`plan-nav-icon plan-nav-icon--${item.id}`} aria-hidden="true" />
+              <span className="plan-nav-tooltip" aria-hidden="true">{item.label}</span>
+            </a>
+          ))}
         </nav>
-        <a className="plan-sidebar-account" href={user ? '/account' : login}>{user ? user.name : 'Log in'}</a>
+        <a className="plan-sidebar-account" href={user ? '/account' : login} aria-label={user ? `Account: ${user.name}` : 'Log in'}>
+          {user ? <span className="plan-account-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span> : <span className="plan-account-guest">Log in</span>}
+          {user && <span className="plan-nav-tooltip" aria-hidden="true">{user.name}</span>}
+        </a>
       </aside>
       <main className="plan-main">{children}</main>
     </div>

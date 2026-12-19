@@ -32,6 +32,7 @@ model Plan {
   organizerId        String?
   organizer          User?        @relation(fields: [organizerId], references: [id], onDelete: Restrict)
   commitments        Commitment[]
+  notifications      PlanNotification[]
   category           PlanCategory @default(OTHER)
   status             PlanStatus   @default(DRAFT)
   location           String?
@@ -64,6 +65,7 @@ model User {
   loginChallenge LoginChallenge?
   plans          Plan[]
   commitments    Commitment[]
+  planNotifications PlanNotification[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 }
@@ -135,4 +137,28 @@ model Payment {
   @@index([planId, userId, createdAt])
   @@index([planId, status])
   @@index([status, checkedAt])
+}
+
+enum PlanNotificationKind {
+  PAYMENT_OPEN
+  PAYMENT_RECEIVED
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+  REFUNDED
+}
+
+model PlanNotification {
+  id          String               @id @default(uuid())
+  planId      String
+  plan        Plan                 @relation(fields: [planId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        PlanNotificationKind
+  availableAt DateTime             @default(now())
+  sentAt      DateTime?
+  createdAt   DateTime             @default(now())
+
+  @@unique([planId, userId, kind])
+  @@index([sentAt, availableAt])
 }

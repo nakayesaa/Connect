@@ -21,14 +21,18 @@
 }
 .plan-sidebar {
   position: sticky;
-  top: 0;
-  height: 100svh;
+  top: 10px;
+  height: calc(100svh - 20px);
+  margin: 10px 5px 10px 8px;
   min-height: 380px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 30px 12px 20px;
-  background: linear-gradient(90deg, #f7f9fbd9, #f7f9fb92 78%, #f7f9fb00);
+  padding: 22px 8px 15px;
+  border-radius: 27px;
+  background: linear-gradient(155deg, #ffffffd4, #eef3f7bd);
+  box-shadow: 0 12px 30px #20384c12, 0 2px 6px #20384c08, inset 0 1px #ffffffde;
+  backdrop-filter: blur(14px);
   z-index: 20;
 }
 .plan-wordmark {
@@ -260,6 +264,8 @@
     top: 0;
     height: auto;
     min-height: 0;
+    margin: 8px 8px 0;
+    border-radius: 22px;
     padding: 12px 15px 8px;
     flex-direction: row;
     flex-wrap: wrap;

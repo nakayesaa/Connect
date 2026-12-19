@@ -7,15 +7,45 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Campaign {
-  id                String   @id @default(uuid())
-  title             String
-  description       String
-  participantTarget Int
-  priceRupiah       Int
-  deadline          DateTime
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+enum PlanCategory {
+  SPORTS
+  WORKSHOPS
+  TRIPS
+  CAMPUS
+  GROUP_PURCHASE
+  OTHER
+}
+
+enum PlanStatus {
+  DRAFT
+  OPEN_INTEREST
+  PAYMENT_OPEN
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+}
+
+model Plan {
+  id                 String       @id @default(uuid())
+  title              String
+  description        String
+  organizerId        String?
+  organizer          User?        @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  category           PlanCategory @default(OTHER)
+  status             PlanStatus   @default(DRAFT)
+  location           String?
+  startsAt           DateTime?
+  participantTarget  Int
+  priceRupiah        Int
+  interestDeadline   DateTime     @map("deadline")
+  paymentDeadline    DateTime?
+  coverPath          String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([organizerId, createdAt])
+  @@index([status, category, createdAt])
+  @@map("Campaign")
 }
 
 enum Role {
@@ -31,6 +61,7 @@ model User {
   role         Role          @default(USER)
   sessions     AuthSession[]
   loginChallenge LoginChallenge?
+  plans          Plan[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 }

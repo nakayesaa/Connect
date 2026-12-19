@@ -22,6 +22,12 @@ export class PlanController {
     return this.plans.list(query, request.user.id);
   }
 
+  @Get('committed')
+  @UseGuards(AuthGuard)
+  committed(@Req() request: AuthenticatedRequest, @Query() query: PlanQueryDto) {
+    return this.plans.list(query, undefined, request.user.id);
+  }
+
   @Get('mine/:id')
   @UseGuards(AuthGuard)
   ownPlan(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {

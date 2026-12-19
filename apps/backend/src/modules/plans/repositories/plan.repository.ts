@@ -4,7 +4,7 @@ import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { PlanQueryDto } from '../dto/plan.dto';
 
 const organizer = { select: { id: true, name: true } } satisfies Prisma.UserDefaultArgs;
-const include = { organizer };
+const include = { organizer, _count: { select: { commitments: true } } } satisfies Prisma.PlanInclude;
 
 @Injectable()
 export class PlanRepository {
@@ -18,16 +18,17 @@ export class PlanRepository {
     return this.prisma.plan.findUnique({ where: { id }, include });
   }
 
-  async list(query: PlanQueryDto, organizerId?: string) {
+  async list(query: PlanQueryDto, organizerId?: string, participantId?: string) {
     const now = new Date();
     const visibility: Prisma.PlanWhereInput = organizerId
       ? { organizerId }
-      : { organizerId: { not: null }, status: { not: 'DRAFT' } };
+      : { organizerId: { not: null }, status: { not: 'DRAFT' }, ...(participantId ? { commitments: { some: { userId: participantId } } } : {}) };
     const status: Prisma.PlanWhereInput = query.status === 'EXPIRED'
-      ? { OR: [{ status: 'EXPIRED' }, { status: 'OPEN_INTEREST', interestDeadline: { lte: now } }] }
+      ? { OR: [{ status: 'EXPIRED' }, { status: 'OPEN_INTEREST', interestDeadline: { lte: now } }, { status: 'PAYMENT_OPEN', paymentDeadline: { lte: now } }] }
       : query.status === 'OPEN_INTEREST'
         ? { status: 'OPEN_INTEREST', interestDeadline: { gt: now } }
-        : query.status ? { status: query.status } : {};
+        : query.status === 'PAYMENT_OPEN' ? { status: 'PAYMENT_OPEN', paymentDeadline: { gt: now } }
+          : query.status ? { status: query.status } : {};
     const where: Prisma.PlanWhereInput = {
       AND: [
         visibility,

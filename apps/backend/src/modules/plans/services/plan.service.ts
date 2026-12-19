@@ -1,19 +1,19 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Plan, Prisma } from '@prisma/client';
 import { CreatePlanDto, PlanQueryDto, UpdatePlanDto } from '../dto/plan.dto';
+import { effectivePlanStatus } from '../plan-status';
 import { PlanRepository } from '../repositories/plan.repository';
 import { CoverFile, PlanCoverService } from './plan-cover.service';
 
-type PlanWithOrganizer = Prisma.PlanGetPayload<{ include: { organizer: { select: { id: true; name: true } } } }>;
+type PlanWithOrganizer = NonNullable<Awaited<ReturnType<PlanRepository['find']>>>;
 
 @Injectable()
 export class PlanService {
   constructor(private readonly repository: PlanRepository, private readonly covers: PlanCoverService) {}
 
   private visible(plan: PlanWithOrganizer) {
-    const { coverPath, ...data } = plan;
-    const status = plan.status === 'OPEN_INTEREST' && plan.interestDeadline <= new Date() ? 'EXPIRED' : plan.status;
-    return { ...data, status, coverUrl: coverPath ? `/api/plans/${plan.id}/cover` : null };
+    const { coverPath, _count, ...data } = plan;
+    return { ...data, interestedCount: _count.commitments, status: effectivePlanStatus(plan), coverUrl: coverPath ? `/api/plans/${plan.id}/cover` : null };
   }
 
   private validateSchedule(interestDeadline: Date, paymentDeadline: Date | null, startsAt: Date | null) {
@@ -51,8 +51,8 @@ export class PlanService {
     }));
   }
 
-  async list(query: PlanQueryDto, userId?: string) {
-    const { items, total } = await this.repository.list(query, userId);
+  async list(query: PlanQueryDto, userId?: string, participantId?: string) {
+    const { items, total } = await this.repository.list(query, userId, participantId);
     return { items: items.map(plan => this.visible(plan)), total, page: query.page, limit: query.limit, totalPages: Math.ceil(total / query.limit) };
   }
 
@@ -69,6 +69,7 @@ export class PlanService {
   async edit(id: string, userId: string, dto: UpdatePlanDto) {
     const plan = await this.owned(id, userId);
     this.editable(plan);
+    if (plan._count.commitments > 0) throw new ConflictException('Plan details are locked while participants are committed');
     const interestDeadline = dto.interestDeadline ? new Date(dto.interestDeadline) : plan.interestDeadline;
     const paymentDeadline = dto.paymentDeadline ? new Date(dto.paymentDeadline) : plan.paymentDeadline;
     const startsAt = dto.startsAt ? new Date(dto.startsAt) : plan.startsAt;
@@ -100,6 +101,7 @@ export class PlanService {
   async upload(id: string, userId: string, file: CoverFile | undefined) {
     const plan = await this.owned(id, userId);
     this.editable(plan);
+    if (plan._count.commitments > 0) throw new ConflictException('Plan details are locked while participants are committed');
     const filename = await this.covers.store(file);
     try {
       const updated = await this.save(plan, { coverPath: filename });

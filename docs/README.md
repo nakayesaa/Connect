@@ -41,3 +41,9 @@ Organizers create drafts, edit their plan details, upload covers, and publish pl
 Public routes expose plan discovery and detail. Discovery supports search, category, location, status and pagination. Authenticated organizers can list and modify their own plans. Drafts can be deleted, and open published plans can be cancelled. Public discovery excludes drafts. Cover images are stored in local server storage under uploads/plans (or UPLOAD_DIR/plans when configured). JPEG, PNG and WebP files up to 5 MB are accepted.
 
 The plan lifecycle includes DRAFT, OPEN_INTEREST, PAYMENT_OPEN, CONFIRMED, EXPIRED and CANCELLED. Publishing moves a draft to OPEN_INTEREST. Interest and payment transitions will be handled by their respective feature modules.
+
+## Participant commitment
+
+Authenticated participants join an open plan through `PUT /api/plans/:id/commitment` and withdraw through `DELETE /api/plans/:id/commitment` before the interest deadline. The composite primary key `(planId, userId)` prevents duplicate membership. The organizer cannot join their own plan. A participant's current commitment is available at `GET /api/plans/:id/commitment`; their joined plans are listed at `GET /api/plans/committed`. Organizers can view a paginated participant list at `GET /api/plans/:id/participants`.
+
+Joining and withdrawing lock the plan row inside a database transaction. The last accepted participant changes the plan to PAYMENT_OPEN in the same transaction. The participant list is then fixed, and checkout can be enabled by the payment module. Plan terms and cover editing are locked while any participant is committed; organizers can still cancel an interest-stage plan. Public plan data shows interested counts without exposing participant identities. Expired interest and payment deadlines appear as EXPIRED in discovery and detail responses.

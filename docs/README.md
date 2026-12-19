@@ -1,12 +1,12 @@
-﻿# Jadi Bareng
+﻿# Connect
 
 ## Objective
 
-Jadi Bareng helps people organize shared plans that only make sense once enough people join, such as booking a sports court, ordering class shirts, or running a workshop. An organizer sets a participant target, a price per person, and a deadline. Participants register their interest first. Once the target is reached, payments open through Midtrans. The plan is confirmed when enough participants have paid. The MVP uses Midtrans Snap Sandbox.
+Connect helps people organize shared plans that only make sense once enough people join, such as booking a sports court, ordering class shirts, or running a workshop. An organizer sets a participant target, a price per person, and a deadline. Participants register their interest first. Once the target is reached, payments open through Midtrans. The plan is confirmed when enough participants have paid. The MVP uses Midtrans Snap Sandbox.
 
 ## Landing page
 
-The hero takes inspiration from [Luma](https://luma.com/), with a large centered headline and illustrated cards showing different shared plans. Sections below the hero take inspiration from [Partiful](https://partiful.com/), with bold color, expressive typography, and playful examples. Jadi Bareng uses its own layout, artwork, and copy. An example plan card shows interest and payment progress separately so visitors can understand the difference at a glance.
+The hero takes inspiration from [Luma](https://luma.com/), with a large centered headline and illustrated cards showing different shared plans. Sections below the hero take inspiration from [Partiful](https://partiful.com/), with bold color, expressive typography, and playful examples. Connect uses its own layout, artwork, and copy. An example plan card shows interest and payment progress separately so visitors can understand the difference at a glance.
 
 ## Tech stack
 

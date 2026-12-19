@@ -1,0 +1,70 @@
+import { Injectable } from '@nestjs/common';
+import { Plan, Prisma } from '@prisma/client';
+import { PrismaService } from '../../../infrastructure/database/prisma.service';
+import { PlanQueryDto } from '../dto/plan.dto';
+
+const organizer = { select: { id: true, name: true } } satisfies Prisma.UserDefaultArgs;
+const include = { organizer };
+
+@Injectable()
+export class PlanRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  create(data: Prisma.PlanUncheckedCreateInput) {
+    return this.prisma.plan.create({ data, include });
+  }
+
+  find(id: string) {
+    return this.prisma.plan.findUnique({ where: { id }, include });
+  }
+
+  async list(query: PlanQueryDto, organizerId?: string) {
+    const now = new Date();
+    const visibility: Prisma.PlanWhereInput = organizerId
+      ? { organizerId }
+      : { organizerId: { not: null }, status: { not: 'DRAFT' } };
+    const status: Prisma.PlanWhereInput = query.status === 'EXPIRED'
+      ? { OR: [{ status: 'EXPIRED' }, { status: 'OPEN_INTEREST', interestDeadline: { lte: now } }] }
+      : query.status === 'OPEN_INTEREST'
+        ? { status: 'OPEN_INTEREST', interestDeadline: { gt: now } }
+        : query.status ? { status: query.status } : {};
+    const where: Prisma.PlanWhereInput = {
+      AND: [
+        visibility,
+        status,
+        query.category ? { category: query.category } : {},
+        query.location ? { location: { contains: query.location, mode: 'insensitive' } } : {},
+        query.search ? { OR: [
+          { title: { contains: query.search, mode: 'insensitive' } },
+          { description: { contains: query.search, mode: 'insensitive' } },
+        ] } : {},
+      ],
+    };
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.plan.findMany({
+        where, include, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (query.page - 1) * query.limit, take: query.limit,
+      }),
+      this.prisma.plan.count({ where }),
+    ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+    return { items, total };
+  }
+
+  async update(plan: Plan, data: Prisma.PlanUncheckedUpdateInput) {
+    return this.prisma.$transaction(async transaction => {
+      const updated = await transaction.plan.updateMany({
+        where: { id: plan.id, organizerId: plan.organizerId, updatedAt: plan.updatedAt, status: plan.status },
+        data,
+      });
+      if (!updated.count) return null;
+      return transaction.plan.findUnique({ where: { id: plan.id }, include });
+    });
+  }
+
+  async remove(plan: Plan) {
+    const deleted = await this.prisma.plan.deleteMany({
+      where: { id: plan.id, organizerId: plan.organizerId, updatedAt: plan.updatedAt, status: plan.status },
+    });
+    return deleted.count === 1;
+  }
+}

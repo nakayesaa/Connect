@@ -33,3 +33,11 @@ Configure SMTP_HOST, SMTP_PORT, SMTP_FROM and, when required by the provider, SM
 
 
 For Gmail SMTP, enable two-step verification on the sender Google account and create an app password at https://myaccount.google.com/apppasswords. Configure the backend environment with SMTP_HOST=smtp.gmail.com, SMTP_PORT=465, SMTP_USER set to the Gmail address, SMTP_PASSWORD set to the app password without spaces, and SMTP_FROM set to the same Gmail address. Restart the backend after changing these settings. Keep the real credentials in the ignored local environment file or deployment secret configuration.
+
+## Plan management
+
+Organizers create drafts, edit their plan details, upload covers, and publish plans to public discovery. A plan has an activity date, interest deadline, payment deadline, category, location, participant target and per-person price in rupiah. The interest deadline must precede the payment deadline, which must precede the activity date. The original Campaign database table is retained as the Plan model, preserving existing records.
+
+Public routes expose plan discovery and detail. Discovery supports search, category, location, status and pagination. Authenticated organizers can list and modify their own plans. Drafts can be deleted, and open published plans can be cancelled. Public discovery excludes drafts. Cover images are stored in local server storage under uploads/plans (or UPLOAD_DIR/plans when configured). JPEG, PNG and WebP files up to 5 MB are accepted.
+
+The plan lifecycle includes DRAFT, OPEN_INTEREST, PAYMENT_OPEN, CONFIRMED, EXPIRED and CANCELLED. Publishing moves a draft to OPEN_INTEREST. Interest and payment transitions will be handled by their respective feature modules.

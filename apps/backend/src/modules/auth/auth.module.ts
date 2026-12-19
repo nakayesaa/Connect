@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { DatabaseModule } from '../../infrastructure/database/database.module';
-import { AuthController } from './auth.controller';
-import { AuthGuard } from './auth.guard';
-import { AuthRepository } from './auth.repository';
-import { AuthService } from './auth.service';
+import { AuthController } from './controllers/auth.controller';
+import { AuthGuard } from './guards/auth.guard';
+import { AuthRepository } from './repositories/auth.repository';
+import { AuthService } from './services/auth.service';
 
 @Module({
   imports: [DatabaseModule, JwtModule.register({})],

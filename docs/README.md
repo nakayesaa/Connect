@@ -14,7 +14,7 @@ The project uses TypeScript in an npm workspace. The frontend uses React, Vite, 
 
 ## Architecture
 
-The backend runs as a modular monolith under `apps/backend/src/modules`. Each feature owns its controller, service, and repository where needed. Controllers handle HTTP and delegate to services. Services own business rules such as when payment opens and when a plan is confirmed. Repositories handle database queries through Prisma. The frontend lives in `apps/frontend` and groups screens and components by feature as they are added.
+The backend runs as a modular monolith under `apps/backend/src/modules`. Each feature groups its controller, service, and repository into separate `controllers/`, `services/`, and `repositories/` directories where needed. DTOs and guards live in their own feature directories. Controllers handle HTTP and delegate to services. Services own business rules such as when payment opens and when a plan is confirmed. Repositories handle database queries through Prisma. The frontend lives in `apps/frontend` and groups screens and components by feature as they are added.
 
 ## Authentication
 

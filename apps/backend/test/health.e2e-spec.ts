@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
-import { HealthRepository } from '../src/modules/health/health.repository';
+import { HealthRepository } from '../src/modules/health/repositories/health.repository';
 
 describe('Health endpoint', () => {
   let app: INestApplication;

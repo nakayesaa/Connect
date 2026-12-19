@@ -5,7 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
 import { PrismaService } from '../src/infrastructure/database/prisma.service';
-import { AuthGuard, Roles } from '../src/modules/auth/auth.guard';
+import { AuthGuard, Roles } from '../src/modules/auth/guards/auth.guard';
 import { AuthModule } from '../src/modules/auth/auth.module';
 
 @Controller('test-admin')

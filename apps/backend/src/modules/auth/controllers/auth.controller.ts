@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { LoginDto, RegisterDto } from './auth.dto';
-import { AuthGuard, readCookie, type AuthenticatedRequest } from './auth.guard';
-import { ACCESS_SECONDS, AuthService, REFRESH_SECONDS } from './auth.service';
+import { LoginDto, RegisterDto } from '../dto/auth.dto';
+import { AuthGuard, readCookie, type AuthenticatedRequest } from '../guards/auth.guard';
+import { ACCESS_SECONDS, AuthService, REFRESH_SECONDS } from '../services/auth.service';
 
 @Controller('auth')
 export class AuthController {

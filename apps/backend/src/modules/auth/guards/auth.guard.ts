@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Role } from '@prisma/client';
-import { AuthService } from './auth.service';
+import { AuthService } from '../services/auth.service';
 import type { Request } from 'express';
 
 export type AuthenticatedRequest = Request & { user: Awaited<ReturnType<AuthService['authenticate']>> };

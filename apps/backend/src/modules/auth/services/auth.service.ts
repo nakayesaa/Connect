@@ -4,8 +4,8 @@ import { JwtService } from '@nestjs/jwt';
 import { Prisma, User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomUUID } from 'node:crypto';
-import { AuthRepository } from './auth.repository';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { AuthRepository } from '../repositories/auth.repository';
+import { LoginDto, RegisterDto } from '../dto/auth.dto';
 
 export const ACCESS_SECONDS = 15 * 60;
 export const REFRESH_SECONDS = 7 * 24 * 60 * 60;

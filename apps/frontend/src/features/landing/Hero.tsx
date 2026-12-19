@@ -31,8 +31,8 @@ export default function Hero({ signedIn }: { signedIn: boolean }) {
         <span className="connect-hero-brand">connect<span>.</span></span>
         <h1 id="hero-title">Good plans.<br />Better<br /><span>together.</span></h1>
         <p>Get your people together, reach your goal, and make the plans you talk about actually happen.</p>
-        <a className="connect-hero-primary" href="#how-it-works">Make a plan</a>
-        <a className="connect-hero-secondary" href="#plans">Find your next plan</a>
+        <a className="connect-hero-primary" href="/plans/new">Make a plan</a>
+        <a className="connect-hero-secondary" href="/plans">Find your next plan</a>
       </div>
     </section>
   );

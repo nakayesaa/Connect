@@ -3,7 +3,7 @@ import './nav.css';
 
 const links = [
   { label: 'How it works', href: '#how-it-works' },
-  { label: 'Explore plans', href: '#plans' },
+  { label: 'Explore plans', href: '/plans' },
 ];
 
 export default function LandingNav({ signedIn }: { signedIn: boolean }) {
@@ -46,7 +46,7 @@ export default function LandingNav({ signedIn }: { signedIn: boolean }) {
           <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>
         ))}
       </nav>
-      <a className="connect-nav-action" href="#how-it-works">Start a plan</a>
+      <a className="connect-nav-action" href="/plans/new">Start a plan</a>
     </header>
   );
 }

@@ -34,7 +34,9 @@ export default function AccountPage() {
           {user && <p>{user.email}</p>}
         </header>
         {user && <div className="login-form">
-          <a className="login-submit" href="/#plans">Explore plans</a>
+          <a className="login-submit" href="/plans">Explore plans</a>
+          <a className="login-submit" href="/my-plans">My plans</a>
+          <a className="login-submit" href="/plans/new">Create a plan</a>
           <button className="login-submit" type="button" onClick={logout}>Log out</button>
           {message && <p role="status" className="login-message">{message}</p>}
         </div>}

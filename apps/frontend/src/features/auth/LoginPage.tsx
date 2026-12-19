@@ -3,6 +3,9 @@ import './login.css';
 import { authApi, type LoginChallenge } from './auth-api';
 
 export default function LoginPage({ registering = false }: { registering?: boolean }) {
+  const next = new URLSearchParams(window.location.search).get('next');
+  const destination = next && /^\/(?:account|my-plans|plans(?:\/(?:new|[0-9a-f-]+(?:\/edit)?))?)$/i.test(next) ? next : '/account';
+  const nextQuery = '?next=' + encodeURIComponent(destination);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -17,7 +20,7 @@ export default function LoginPage({ registering = false }: { registering?: boole
     try {
       if (challenge) {
         await authApi.verify(challenge.challengeId, String(data.get('code')));
-        window.location.assign('/account');
+        window.location.assign(destination);
       } else {
         const email = String(data.get('email')).trim();
         const password = String(data.get('password'));
@@ -78,8 +81,8 @@ export default function LoginPage({ registering = false }: { registering?: boole
           <button className="login-submit" type="submit" disabled={pending}>{pending ? "Please wait..." : challenge ? "Verify code" : registering ? "Create account" : "Log in"}</button>
           {message && <p className="login-message" role="status">{message}</p>}
         </form>
-        {challenge ? <a className="login-guest" href="/login">Request a new code</a> : <p className="login-guest">{registering ? "Already have an account?" : "New to Connect?"} <a href={registering ? "/login" : "/register"}>{registering ? "Log in" : "Sign up"}</a></p>}
-        <a className="login-guest login-guest-link" href="/#plans">Continue browsing as a guest</a>
+        {challenge ? <a className="login-guest" href={'/login' + nextQuery}>Request a new code</a> : <p className="login-guest">{registering ? "Already have an account?" : "New to Connect?"} <a href={(registering ? "/login" : "/register") + nextQuery}>{registering ? "Log in" : "Sign up"}</a></p>}
+        <a className="login-guest login-guest-link" href="/plans">Continue browsing as a guest</a>
       </section>
     </main>
   );

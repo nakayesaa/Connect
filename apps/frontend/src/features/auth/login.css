@@ -140,3 +140,12 @@
 .login-guest a { color: #20384c; font-weight: 650; text-decoration: underline; }
 .login-guest-link { display: block; margin-top: 14px; }
 .login-submit:disabled { opacity: .65; cursor: wait; }
+
+.login-field .login-code {
+  text-align: center;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .45em;
+  padding-left: calc(23px + .45em);
+}
+.login-heading p strong { font-weight: 600; overflow-wrap: anywhere; }

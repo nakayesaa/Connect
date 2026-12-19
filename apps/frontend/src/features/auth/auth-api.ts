@@ -1,5 +1,7 @@
 export type User = { id: string; name: string; email: string; role: 'USER' | 'ADMIN' };
 
+export type LoginChallenge = { challengeId: string; expiresIn: number };
+
 async function request<T>(path: string, body?: object): Promise<T> {
   const response = await fetch('/api/auth/' + path, {
     method: body === undefined ? 'GET' : 'POST',
@@ -16,8 +18,9 @@ async function request<T>(path: string, body?: object): Promise<T> {
 let sessionRequest: Promise<User | null> | undefined;
 
 export const authApi = {
-  login: (email: string, password: string) => request<User>('login', { email, password }),
-  register: (name: string, email: string, password: string) => request<User>('register', { name, email, password }),
+  login: (email: string, password: string) => request<LoginChallenge>('login', { email, password }),
+  register: (name: string, email: string, password: string) => request<LoginChallenge>('register', { name, email, password }),
+  verify: (challengeId: string, code: string) => request<User>('verify', { challengeId, code }),
   logout: () => request<void>('logout', {}),
   session() {
     sessionRequest ??= request<User>('me')

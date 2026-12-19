@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import './login.css';
-import { authApi } from './auth-api';
+import { authApi, type LoginChallenge } from './auth-api';
 
 export default function LoginPage({ registering = false }: { registering?: boolean }) {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState('');
 
   const [pending, setPending] = useState(false);
+  const [challenge, setChallenge] = useState<(LoginChallenge & { email: string }) | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -14,11 +15,17 @@ export default function LoginPage({ registering = false }: { registering?: boole
     setPending(true);
     setMessage('');
     try {
-      const email = String(data.get('email'));
-      const password = String(data.get('password'));
-      if (registering) await authApi.register(String(data.get('name')), email, password);
-      else await authApi.login(email, password);
-      window.location.assign('/account');
+      if (challenge) {
+        await authApi.verify(challenge.challengeId, String(data.get('code')));
+        window.location.assign('/account');
+      } else {
+        const email = String(data.get('email')).trim();
+        const password = String(data.get('password'));
+        const nextChallenge = registering
+          ? await authApi.register(String(data.get('name')), email, password)
+          : await authApi.login(email, password);
+        setChallenge({ ...nextChallenge, email });
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Something went wrong.');
     } finally {
@@ -36,10 +43,16 @@ export default function LoginPage({ registering = false }: { registering?: boole
           <a className="login-brand" href="/" aria-label="Connect home">
             <span className="login-brand-word">connect<span>.</span></span>
           </a>
-          <h1 id="login-title">{registering ? "Create an account" : "Log in"}</h1>
-          <p>{registering ? "Make your next plan happen." : "Welcome back. Your next plan awaits."}</p>
+          <h1 id="login-title">{challenge ? "Check your email" : registering ? "Create an account" : "Log in"}</h1>
+          <p>{challenge ? <>Enter the six-digit code sent to <strong>{challenge.email}</strong>. It expires in 5 minutes.</> : registering ? "Make your next plan happen." : "Welcome back. Your next plan awaits."}</p>
         </header>
-        <form className="login-form" onSubmit={handleSubmit}>
+        <form className="login-form" onSubmit={handleSubmit} key={challenge ? 'verify' : 'credentials'}>
+          {challenge ? (
+            <div className="login-field">
+              <label htmlFor="login-code">Verification code</label>
+              <input className="login-code" id="login-code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="000000" pattern="[0-9]{6}" maxLength={6} required autoFocus />
+            </div>
+          ) : <>
           {registering && <div className="login-field">
             <label htmlFor="login-name">Full name</label>
             <input id="login-name" name="name" autoComplete="name" placeholder="Enter your name" required minLength={2} maxLength={80} />
@@ -61,10 +74,11 @@ export default function LoginPage({ registering = false }: { registering?: boole
               </button>
             </div>
           </div>
-          <button className="login-submit" type="submit" disabled={pending}>{pending ? "Please wait..." : registering ? "Create account" : "Log in"}</button>
+          </>}
+          <button className="login-submit" type="submit" disabled={pending}>{pending ? "Please wait..." : challenge ? "Verify code" : registering ? "Create account" : "Log in"}</button>
           {message && <p className="login-message" role="status">{message}</p>}
         </form>
-        <p className="login-guest">{registering ? "Already have an account?" : "New to Connect?"} <a href={registering ? "/login" : "/register"}>{registering ? "Log in" : "Sign up"}</a></p>
+        {challenge ? <a className="login-guest" href="/login">Request a new code</a> : <p className="login-guest">{registering ? "Already have an account?" : "New to Connect?"} <a href={registering ? "/login" : "/register"}>{registering ? "Log in" : "Sign up"}</a></p>}
         <a className="login-guest login-guest-link" href="/#plans">Continue browsing as a guest</a>
       </section>
     </main>

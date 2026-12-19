@@ -1,137 +1,140 @@
 .plan-app {
   --plan-ink: #20384c;
   --plan-muted: #607687;
+  position: relative;
+  isolation: isolate;
   min-height: 100svh;
   background: #f3f6f8;
   color: var(--plan-ink);
   display: grid;
-  grid-template-columns: 100px minmax(0, 1fr);
+  grid-template-columns: 118px minmax(0, 1fr);
+}
+.plan-app::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 350px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(0deg, #f3f6f8 0%, #f3f6f876 53%, #f3f6f81c 100%), url('../../assets/landing/hero/glass-atmosphere.webp') center / cover no-repeat;
 }
 .plan-sidebar {
   position: sticky;
-  top: 12px;
-  height: calc(100svh - 24px);
-  margin: 12px 8px;
-  min-height: 400px;
+  top: 0;
+  height: 100svh;
+  min-height: 380px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 19px 9px 15px;
-  border-radius: 28px;
-  background: linear-gradient(155deg, #304c61, #1d3547 44%, #142a3a);
-  box-shadow: 0 10px 28px #20384c24, inset 0 1px 1px #ffffff26;
+  padding: 30px 12px 20px;
+  background: linear-gradient(90deg, #f7f9fbd9, #f7f9fb92 78%, #f7f9fb00);
   z-index: 20;
 }
 .plan-wordmark {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  grid-auto-flow: column;
-  justify-content: center;
-  align-content: center;
-  border-radius: 18px;
-  color: #f8fbfe;
-  background: #ffffff0d;
-  font-size: 38px;
+  color: #566879;
+  font-size: 23px;
+  line-height: 1;
   font-weight: 700;
-  letter-spacing: -.105em;
-  line-height: .8;
+  letter-spacing: -.075em;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.plan-wordmark span { color: #9cc5df; }
+.plan-wordmark span { color: #345b78; }
 .plan-sidebar-nav {
   display: grid;
-  gap: 11px;
+  gap: 10px;
   justify-items: center;
-  margin-top: 44px;
+  margin-top: 38px;
 }
 .plan-nav-link, .plan-sidebar-account {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 21px;
-  color: #dcebf5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 84px;
+  min-height: 64px;
+  border-radius: 23px;
+  color: #496278;
   text-decoration: none;
-  transition: background .18s, transform .18s, box-shadow .18s;
+  transition: background .18s, box-shadow .18s, transform .18s;
 }
-.plan-nav-link:hover, .plan-sidebar-account:hover { background: #ffffff12; }
+.plan-nav-link { padding: 5px 0 9px; }
+.plan-nav-link:hover, .plan-sidebar-account:hover { background: #ffffff91; }
 .plan-nav-link[aria-current="page"] {
-  background: linear-gradient(145deg, #ffffff2b, #9abbd524);
-  box-shadow: inset 0 1px 1px #ffffff30, 0 5px 13px #0a202c26;
+  color: #20384c;
+  background: linear-gradient(145deg, #ffffffe6, #e3edf5b0);
+  box-shadow: 0 5px 16px #20384c15, inset 0 1px 1px #fff;
 }
-.plan-nav-link[aria-current="page"]::before {
-  content: '';
-  position: absolute;
-  left: -10px;
-  width: 3px;
-  height: 24px;
-  border-radius: 999px;
-  background: #c5e6f8;
-}
+.plan-nav-link[aria-current="page"] .plan-nav-label { font-weight: 700; }
 .plan-nav-icon {
+  position: relative;
   display: block;
-  width: 62px;
-  height: 62px;
-  background-image: url('/images/navigation/connect-icons.png');
-  background-size: 200% 200%;
-  background-repeat: no-repeat;
+  width: 54px;
+  height: 48px;
+  overflow: hidden;
+  flex-shrink: 0;
   pointer-events: none;
-  filter: drop-shadow(0 3px 6px #061b2b4d);
 }
-.plan-nav-icon--explore { background-position: 0 0; }
-.plan-nav-icon--mine { background-position: 100% 0; }
-.plan-nav-icon--committed { background-position: 0 100%; }
-.plan-nav-icon--create { background-position: 100% 100%; }
+.plan-nav-icon img {
+  position: absolute;
+  width: 200%;
+  height: auto;
+  max-width: none;
+  display: block;
+  left: 0;
+  top: 0;
+}
+.plan-nav-icon--explore img { transform: translateY(-4%); }
+.plan-nav-icon--mine img { transform: translate(-50%, -4%); }
+.plan-nav-icon--committed img { transform: translateY(-54%); }
+.plan-nav-icon--create img { transform: translate(-50%, -54%); }
+.plan-nav-label { font-size: 11px; line-height: 1.25; font-weight: 550; white-space: nowrap; }
 .plan-nav-tooltip {
   position: absolute;
-  left: calc(100% + 17px);
+  left: calc(100% + 12px);
   top: 50%;
-  transform: translate(-4px, -50%);
-  padding: 11px 15px;
-  border-radius: 13px;
+  transform: translateY(-50%);
+  padding: 10px 13px;
+  border-radius: 12px;
   color: #f1f7fa;
   background: #20384c;
   font-size: 13px;
-  font-weight: 550;
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   box-shadow: 0 7px 20px #20384c26;
-  transition: opacity .16s, transform .16s, visibility .16s;
+  transition: opacity .16s, visibility .16s;
 }
-.plan-nav-link:hover .plan-nav-tooltip, .plan-nav-link:focus-visible .plan-nav-tooltip,
 .plan-sidebar-account:hover .plan-nav-tooltip, .plan-sidebar-account:focus-visible .plan-nav-tooltip {
   opacity: 1;
   visibility: visible;
-  transform: translate(0, -50%);
 }
 .plan-sidebar-account {
   margin-top: auto;
-  height: 54px;
-  border-radius: 18px;
+  min-height: 54px;
 }
 .plan-account-avatar {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 43px;
+  height: 43px;
   color: #20384c;
   border-radius: 50%;
-  background: linear-gradient(150deg, #f3f9fc, #9ebad0);
+  background: linear-gradient(150deg, #fff, #b9cfdf);
   font-size: 18px;
   font-weight: 650;
-  box-shadow: inset 0 1px 1px #fff;
+  box-shadow: 0 4px 13px #20384c14, inset 0 1px 1px #fff;
 }
 .plan-account-guest {
-  padding: 10px 9px;
+  padding: 12px 15px;
   font-size: 12px;
-  font-weight: 600;
-  border-radius: 13px;
-  background: #ffffff13;
-  color: #f3f7fa;
+  font-weight: 650;
+  border-radius: 999px;
+  background: #ffffffc4;
+  box-shadow: 0 4px 14px #20384c10;
+  color: #20384c;
   white-space: nowrap;
 }
 .plan-main { min-width: 0; }
@@ -142,7 +145,7 @@
   gap: 28px;
   min-height: 310px;
   padding: 65px clamp(24px, 5vw, 76px) 56px;
-  background: linear-gradient(0deg, #f3f6f8, #f3f6f866 60%), url('../../assets/landing/hero/glass-atmosphere.webp') center / cover;
+  background: transparent;
 }
 .plan-discover-header h1, .plan-editor h1, .plan-detail h1 {
   margin: 0;
@@ -251,28 +254,28 @@
 .plan-detail-info .plan-primary { width: 100%; }
 @media (max-width: 760px) {
   .plan-app { grid-template-columns: 1fr; }
+  .plan-app::before { height: 420px; }
   .plan-sidebar {
     top: 0;
     height: auto;
     min-height: 0;
-    margin: 8px;
-    padding: 7px 9px;
+    padding: 12px 15px 8px;
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 5px;
-    border-radius: 22px;
+    gap: 9px;
+    background: #f5f8fbd9;
+    backdrop-filter: blur(18px);
   }
-  .plan-wordmark { width: 38px; height: 38px; font-size: 29px; border-radius: 13px; flex-shrink: 0; }
-  .plan-sidebar-nav { display: flex; align-items: center; gap: 2px; margin: 0; }
-  .plan-nav-link { width: 46px; height: 46px; border-radius: 15px; }
-  .plan-nav-icon { width: 48px; height: 48px; }
-  .plan-nav-link[aria-current="page"]::before { width: 20px; height: 2px; bottom: 3px; left: 13px; }
-  .plan-sidebar-account { width: 42px; height: 42px; margin: 0; }
-  .plan-account-avatar { width: 34px; height: 34px; font-size: 15px; }
-  .plan-account-guest { font-size: 11px; padding: 8px 5px; }
-  .plan-nav-tooltip { left: 50%; top: calc(100% + 12px); transform: translate(-50%, 0); }
-  .plan-nav-link:hover .plan-nav-tooltip, .plan-nav-link:focus-visible .plan-nav-tooltip,
-  .plan-sidebar-account:hover .plan-nav-tooltip, .plan-sidebar-account:focus-visible .plan-nav-tooltip { transform: translate(-50%, 0); }
+  .plan-wordmark { font-size: 25px; }
+  .plan-sidebar-nav { display: flex; justify-content: space-between; width: 100%; order: 3; gap: 4px; margin: 0; }
+  .plan-nav-link { width: 24%; min-width: 0; min-height: 60px; padding: 2px 0 7px; border-radius: 17px; }
+  .plan-nav-icon { width: 47px; height: 42px; }
+  .plan-nav-label { font-size: 10px; }
+  .plan-sidebar-account { width: auto; min-height: 40px; margin: 0; }
+  .plan-account-avatar { width: 35px; height: 35px; font-size: 15px; }
+  .plan-account-guest { font-size: 12px; padding: 8px 12px; }
+  .plan-nav-tooltip { left: auto; right: 0; top: calc(100% + 12px); transform: none; }
   .plan-discover-header { min-height: 260px; align-items: flex-start; flex-direction: column; padding-top: 45px; }
   .plan-filters select { flex: 1; }
   .plan-filters .plan-primary { flex: 1; }

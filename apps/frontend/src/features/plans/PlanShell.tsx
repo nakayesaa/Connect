@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { authApi, type User } from '../auth/auth-api';
+import navigationIcons from '../../assets/navigation/connect-icons.png';
 import './plans-app.css';
 
 const navigation = [
@@ -20,12 +21,14 @@ export function PlanShell({ children, active = 'explore' }: { children: ReactNod
   return (
     <div className="plan-app">
       <aside className="plan-sidebar">
-        <a className="plan-wordmark" href="/" aria-label="Connect home">c<span>.</span></a>
+        <a className="plan-wordmark" href="/" aria-label="Connect home">connect<span>.</span></a>
         <nav className="plan-sidebar-nav" aria-label="Application">
           {navigation.map(item => (
             <a key={item.id} className="plan-nav-link" href={item.href} aria-label={item.label} aria-current={active === item.id ? 'page' : undefined}>
-              <span className={`plan-nav-icon plan-nav-icon--${item.id}`} aria-hidden="true" />
-              <span className="plan-nav-tooltip" aria-hidden="true">{item.label}</span>
+              <span className={`plan-nav-icon plan-nav-icon--${item.id}`} aria-hidden="true">
+                <img src={navigationIcons} alt="" />
+              </span>
+              <span className="plan-nav-label">{item.id === 'create' ? 'Create plan' : item.label}</span>
             </a>
           ))}
         </nav>

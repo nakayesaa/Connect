@@ -1,0 +1,18 @@
+import { useEffect, useRef, useState } from 'react';
+
+export function useSectionVisibility<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting);
+    }, { rootMargin: '0px 0px -5% 0px', threshold: 0.1 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, visible };
+}

@@ -3,11 +3,14 @@ import { authApi } from '../auth/auth-api';
 import { categories, formatDate, formatPrice, planApi, statuses, type PlanList } from './plan-api';
 import { PlanShell } from './PlanShell';
 
-export default function PlanListPage({ mine = false }: { mine?: boolean }) {
+export default function PlanListPage({ scope = 'public' }: { scope?: 'public' | 'mine' | 'committed' }) {
+  const mine = scope === 'mine';
+  const committed = scope === 'committed';
+  const personal = scope !== 'public';
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [status, setStatus] = useState(mine ? '' : 'OPEN_INTEREST');
-  const [query, setQuery] = useState({ search: '', category: '', status: mine ? '' : 'OPEN_INTEREST', page: 1 });
+  const [status, setStatus] = useState(personal ? '' : 'OPEN_INTEREST');
+  const [query, setQuery] = useState({ search: '', category: '', status: personal ? '' : 'OPEN_INTEREST', page: 1 });
   const [result, setResult] = useState<PlanList | null>(null);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
@@ -17,8 +20,8 @@ export default function PlanListPage({ mine = false }: { mine?: boolean }) {
     setLoading(true);
     setMessage('');
     const load = async () => {
-      if (mine && !await authApi.session()) {
-        if (active) window.location.replace('/login?next=/my-plans');
+      if (personal && !await authApi.session()) {
+        if (active) window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));
         return;
       }
       const params = new URLSearchParams({ page: String(query.page) });
@@ -26,7 +29,7 @@ export default function PlanListPage({ mine = false }: { mine?: boolean }) {
       if (query.category) params.set('category', query.category);
       if (query.status) params.set('status', query.status);
       try {
-        const data = await planApi.list(params, mine);
+        const data = await planApi.list(params, scope);
         if (active) setResult(data);
       } catch (error) {
         if (active) setMessage(error instanceof Error ? error.message : 'Unable to load plans.');
@@ -36,7 +39,7 @@ export default function PlanListPage({ mine = false }: { mine?: boolean }) {
     };
     void load();
     return () => { active = false; };
-  }, [query, mine]);
+  }, [query, personal, scope]);
 
   function searchPlans(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,15 +47,15 @@ export default function PlanListPage({ mine = false }: { mine?: boolean }) {
   }
 
   return (
-    <PlanShell active={mine ? 'mine' : 'explore'}>
+    <PlanShell active={mine ? 'mine' : committed ? 'committed' : 'explore'}>
       <header className="plan-discover-header">
         <div>
-          <h1>{mine ? 'Your plans.' : 'Find your people.'}</h1>
-          <p>{mine ? 'Create, publish, and manage your shared plans.' : 'Discover something worth doing together.'}</p>
+          <h1>{mine ? 'Your plans.' : committed ? 'Your commitments.' : 'Find your people.'}</h1>
+          <p>{mine ? 'Create, publish, and manage your shared plans.' : committed ? 'Follow the plans you have joined.' : 'Discover something worth doing together.'}</p>
         </div>
         <a className="plan-primary" href="/plans/new">Create a plan</a>
       </header>
-      <section className="plan-list-section" aria-label={mine ? 'Your plans' : 'Discover plans'}>
+      <section className="plan-list-section" aria-label={mine ? 'Your plans' : committed ? 'Your commitments' : 'Discover plans'}>
         <form className="plan-filters" onSubmit={searchPlans}>
           <input aria-label="Search plans" placeholder="Search plans" value={search} onChange={event => setSearch(event.target.value)} />
           <select aria-label="Category" value={category} onChange={event => setCategory(event.target.value)}>
@@ -67,7 +70,7 @@ export default function PlanListPage({ mine = false }: { mine?: boolean }) {
         </form>
         {message && <p role="alert" className="plan-message">{message}</p>}
         {loading ? <p className="plan-empty" role="status">Loading plans…</p> : !result?.items.length ? (
-          <div className="plan-empty"><h2>{mine ? 'No plans yet.' : 'No matching plans.'}</h2><p>{mine ? 'Start with an idea and make it happen.' : 'Create a plan or try a different search.'}</p><a href="/plans/new" className="plan-primary">Create a plan</a></div>
+          <div className="plan-empty"><h2>{mine ? 'No plans yet.' : committed ? 'No commitments yet.' : 'No matching plans.'}</h2><p>{mine ? 'Start with an idea and make it happen.' : committed ? 'Find a plan you want to join.' : 'Create a plan or try a different search.'}</p><a href={committed ? "/plans" : "/plans/new"} className="plan-primary">{committed ? "Explore plans" : "Create a plan"}</a></div>
         ) : (
           <>
             <div className="plan-results-count">{result.total} {result.total === 1 ? 'plan' : 'plans'}</div>
@@ -79,7 +82,7 @@ export default function PlanListPage({ mine = false }: { mine?: boolean }) {
                     <span className="plan-status">{statuses[plan.status]}</span>
                     <h2>{plan.title}</h2>
                     <p>{plan.location} · {formatDate(plan.startsAt)}</p>
-                    <div className="plan-card-footer"><strong>{formatPrice(plan.priceRupiah)}</strong><span>{plan.participantTarget} people</span></div>
+                    <div className="plan-card-footer"><strong>{formatPrice(plan.priceRupiah)}</strong><span>{plan.interestedCount}/{plan.participantTarget} interested</span></div>
                   </div>
                 </a>
               ))}

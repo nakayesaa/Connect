@@ -4,7 +4,7 @@ import { authApi, type LoginChallenge } from './auth-api';
 
 export default function LoginPage({ registering = false }: { registering?: boolean }) {
   const next = new URLSearchParams(window.location.search).get('next');
-  const destination = next && /^\/(?:account|my-plans|plans(?:\/(?:new|[0-9a-f-]+(?:\/edit)?))?)$/i.test(next) ? next : '/account';
+  const destination = next && /^\/(?:account|my-plans|my-commitments|plans(?:\/(?:new|[0-9a-f-]+(?:\/edit)?))?)$/i.test(next) ? next : '/account';
   const nextQuery = '?next=' + encodeURIComponent(destination);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState('');

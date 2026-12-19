@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { authApi } from '../auth/auth-api';
 import { categories, planApi, statuses, type Category, type Plan, type PlanInput } from './plan-api';
+import PlanParticipants from './PlanParticipants';
 import { PlanShell } from './PlanShell';
 
 function localDate(value: string) {
@@ -99,7 +100,7 @@ export default function PlanEditorPage({ id }: { id?: string }) {
     }
   }
 
-  const editable = !plan || plan.status === 'DRAFT' || plan.status === 'OPEN_INTEREST';
+  const editable = !plan || plan.status === 'DRAFT' || (plan.status === 'OPEN_INTEREST' && plan.interestedCount === 0);
   return (
     <PlanShell active={id ? 'mine' : 'create'}>
       <section className="plan-editor">
@@ -107,6 +108,7 @@ export default function PlanEditorPage({ id }: { id?: string }) {
         <header className="plan-editor-heading"><h1>{plan ? 'Manage plan' : 'Make a plan.'}</h1>{plan && <span className="plan-status">{statuses[plan.status]}</span>}</header>
         {!ready ? <p role="status">{message || 'Loading plan…'}</p> : (
           <>
+            {plan?.interestedCount ? <p className="plan-message">Plan details are locked once participants commit.</p> : null}
             <form className="plan-editor-form" onSubmit={save}>
               <fieldset disabled={!editable || busy}>
                 <div className="plan-form-section">
@@ -139,6 +141,7 @@ export default function PlanEditorPage({ id }: { id?: string }) {
               {plan.status !== 'DRAFT' && <a className="plan-secondary" href={`/plans/${plan.id}`}>View public plan</a>}
               {plan.status === 'OPEN_INTEREST' && <button className="plan-danger" disabled={busy} onClick={() => setConfirm('cancel')}>Cancel plan</button>}
             </div>}
+            {plan && plan.status !== 'DRAFT' && <PlanParticipants id={plan.id} />}
             {confirm && <div className="plan-confirm" role="alert"><p>{confirm === 'delete' ? 'Delete this draft?' : 'Cancel this published plan?'}</p><button className="plan-danger" disabled={busy} onClick={() => changeStatus(confirm)}>Confirm</button><button className="plan-secondary" onClick={() => setConfirm(null)}>Keep plan</button></div>}
           </>
         )}

@@ -174,3 +174,24 @@
   .plan-editor, .plan-detail { padding-top: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .plan-card { transition: none; } }
+
+.commitment-progress { margin-top: 24px; display: grid; gap: 10px; }
+.commitment-progress strong { font-size: 25px; font-weight: 650; }
+.commitment-progress span { font-size: 14px; color: var(--plan-muted); }
+.commitment-progress progress { appearance: none; width: 100%; height: 9px; border: 0; border-radius: 999px; overflow: hidden; background: #e3ebf1; color: #345b78; }
+.commitment-progress progress::-webkit-progress-bar { background: #e3ebf1; border-radius: 999px; }
+.commitment-progress progress::-webkit-progress-value { background: #345b78; border-radius: 999px; }
+.commitment-progress progress::-moz-progress-bar { background: #345b78; border-radius: 999px; }
+.commitment-note { color: var(--plan-muted); font-size: 14px; line-height: 1.5; margin-top: 14px; }
+.plan-detail-info .plan-secondary { width: 100%; }
+.plan-participants { margin-top: 36px; }
+.plan-participants h2 { font-size: 24px; letter-spacing: -.03em; font-weight: 650; margin-bottom: 16px; }
+.plan-participants h2 span { color: var(--plan-muted); font-size: 16px; }
+.plan-participants ul { background: #fff; border-radius: 22px; padding: 8px 20px; }
+.plan-participants li { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 14px 0; font-size: 14px; }
+.plan-participants li + li { border-top: 1px solid #e5edf3; }
+.plan-participants li span { color: var(--plan-muted); }
+@media (max-width: 760px) {
+  .plan-sidebar nav { flex-wrap: wrap; }
+  .plan-sidebar nav a { padding: 9px; }
+}

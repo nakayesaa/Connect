@@ -11,7 +11,8 @@ export function App() {
   if (path === '/register') return <LoginPage registering />;
   if (path === '/account') return <AccountPage />;
   if (path === '/plans') return <PlanListPage />;
-  if (path === '/my-plans') return <PlanListPage mine />;
+  if (path === '/my-commitments') return <PlanListPage scope="committed" />;
+  if (path === '/my-plans') return <PlanListPage scope="mine" />;
   if (path === '/plans/new') return <PlanEditorPage />;
   const edit = path.match(/^\/plans\/([0-9a-f-]+)\/edit$/i);
   if (edit) return <PlanEditorPage id={edit[1]} />;

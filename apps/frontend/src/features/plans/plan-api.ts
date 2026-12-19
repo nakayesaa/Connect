@@ -29,9 +29,19 @@ export type Plan = PlanInput & {
   organizerId: string;
   organizer: { id: string; name: string };
   status: PlanStatus;
+  interestedCount: number;
   coverUrl: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type Commitment = { joined: boolean; interestedCount: number; participantTarget: number; status: PlanStatus };
+export type Participants = {
+  items: { createdAt: string; user: { id: string; name: string } }[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 };
 
 export type PlanList = { items: Plan[]; total: number; page: number; limit: number; totalPages: number };
@@ -53,7 +63,11 @@ const json = (method: string, data?: object): RequestInit => ({
 });
 
 export const planApi = {
-  list: (params: URLSearchParams, mine = false) => request<PlanList>((mine ? '/mine' : '') + '?' + params.toString(), {}, mine),
+  list: (params: URLSearchParams, scope: 'public' | 'mine' | 'committed' = 'public') => request<PlanList>((scope === 'public' ? '' : '/' + scope) + '?' + params.toString(), {}, scope !== 'public'),
+  commitment: (id: string) => request<Commitment>(`/${id}/commitment`, {}, true),
+  join: (id: string) => request<Commitment>(`/${id}/commitment`, { method: 'PUT' }, true),
+  withdraw: (id: string) => request<Commitment>(`/${id}/commitment`, { method: 'DELETE' }, true),
+  participants: (id: string, page: number) => request<Participants>(`/${id}/participants?page=${page}`, {}, true),
   detail: (id: string, mine = false) => request<Plan>(`${mine ? '/mine' : ''}/${id}`, {}, mine),
   create: (data: PlanInput) => request<Plan>('', json('POST', data), true),
   edit: (id: string, data: PlanInput) => request<Plan>('/' + id, json('PATCH', data), true),

@@ -1,18 +1,57 @@
 import { useEffect, useState } from 'react';
 import { authApi, type User } from '../auth/auth-api';
-import { categories, formatDate, formatPrice, planApi, statuses, type Plan } from './plan-api';
+import { categories, formatDate, formatPrice, planApi, statuses, type Commitment, type Plan } from './plan-api';
 import { PlanShell } from './PlanShell';
 
 export default function PlanDetailPage({ id }: { id: string }) {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [joined, setJoined] = useState(false);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [actionMessage, setActionMessage] = useState('');
+
+  function applyCommitment(commitment: Commitment) {
+    setJoined(commitment.joined);
+    setPlan(previous => previous && { ...previous, interestedCount: commitment.interestedCount, status: commitment.status });
+  }
+
   useEffect(() => {
     let active = true;
-    planApi.detail(id).then(data => { if (active) setPlan(data); }).catch(error => { if (active) setMessage(error.message); });
-    authApi.session().then(session => { if (active) setUser(session); });
+    const load = async () => {
+      try {
+        const [data, session] = await Promise.all([planApi.detail(id), authApi.session()]);
+        if (!active) return;
+        setPlan(data);
+        setUser(session);
+        if (session) {
+          const state = await planApi.commitment(id);
+          if (active) applyCommitment(state);
+        }
+        if (active) setSessionReady(true);
+      } catch (error) {
+        if (active) setMessage(error instanceof Error ? error.message : 'Unable to load plan.');
+      }
+    };
+    void load();
     return () => { active = false; };
   }, [id]);
+
+  async function changeCommitment() {
+    setBusy(true);
+    setActionMessage('');
+    try {
+      applyCommitment(await (joined ? planApi.withdraw(id) : planApi.join(id)));
+    } catch (error) {
+      setActionMessage(error instanceof Error ? error.message : 'Unable to update commitment.');
+      try {
+        applyCommitment(await planApi.commitment(id));
+      } catch { /* Keep the error visible if the session or connection is unavailable. */ }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <PlanShell>
@@ -32,14 +71,27 @@ export default function PlanDetailPage({ id }: { id: string }) {
               <aside className="plan-detail-info">
                 <strong className="plan-detail-price">{formatPrice(plan.priceRupiah)}</strong>
                 <span>per person</span>
+                <div className="commitment-progress">
+                  <div><strong>{plan.interestedCount}</strong><span> / {plan.participantTarget} interested</span></div>
+                  <progress value={plan.interestedCount} max={plan.participantTarget} aria-label="Participant interest" />
+                </div>
                 <dl>
-                  <div><dt>Target</dt><dd>{plan.participantTarget} people</dd></div>
                   <div><dt>Location</dt><dd>{plan.location}</dd></div>
                   <div><dt>When</dt><dd>{formatDate(plan.startsAt)}</dd></div>
                   <div><dt>Interest closes</dt><dd>{formatDate(plan.interestDeadline)}</dd></div>
                   <div><dt>Payment closes</dt><dd>{formatDate(plan.paymentDeadline)}</dd></div>
                 </dl>
-                {user?.id === plan.organizerId && <a className="plan-primary" href={`/plans/${id}/edit`}>Manage plan</a>}
+                {user?.id === plan.organizerId ? <a className="plan-primary" href={`/plans/${id}/edit`}>Manage participants</a> : sessionReady && (
+                  <>
+                    {plan.status === 'OPEN_INTEREST' && (user
+                      ? <button className={joined ? 'plan-secondary' : 'plan-primary'} disabled={busy} onClick={changeCommitment}>{busy ? 'Updating…' : joined ? 'Withdraw interest' : "I'm interested"}</button>
+                      : <a className="plan-primary" href={'/login?next=' + encodeURIComponent(window.location.pathname)}>Log in to join</a>)}
+                    {joined && plan.status === 'OPEN_INTEREST' && <p className="commitment-note">You're interested. Payment opens when the target is reached.</p>}
+                    {plan.status === 'PAYMENT_OPEN' && <p className="commitment-note">{joined ? "You're committed. Payment is now open." : 'The participant target has been reached.'}</p>}
+                    {joined && ['CANCELLED', 'EXPIRED', 'CONFIRMED'].includes(plan.status) && <p className="commitment-note">You committed to this plan. Status: {statuses[plan.status]}.</p>}
+                  </>
+                )}
+                {actionMessage && <p className="plan-message" role="alert">{actionMessage}</p>}
               </aside>
             </div>
           </>

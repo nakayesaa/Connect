@@ -31,6 +31,7 @@ model Plan {
   description        String
   organizerId        String?
   organizer          User?        @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  commitments        Commitment[]
   category           PlanCategory @default(OTHER)
   status             PlanStatus   @default(DRAFT)
   location           String?
@@ -62,6 +63,7 @@ model User {
   sessions     AuthSession[]
   loginChallenge LoginChallenge?
   plans          Plan[]
+  commitments    Commitment[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 }
@@ -87,4 +89,15 @@ model LoginChallenge {
   expiresAt    DateTime
   createdAt    DateTime @default(now())
   consumedAt   DateTime?
+}
+
+model Commitment {
+  planId    String
+  userId    String
+  plan      Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([planId, userId])
+  @@index([userId])
 }

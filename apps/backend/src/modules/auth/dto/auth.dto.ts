@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsString, Length, MaxLength, MinLength, IsUUID, Matches } from 'class-validator';
 
 export class LoginDto {
   @Transform(({ value }) => typeof value === 'string' ? value.trim().toLowerCase() : value)
@@ -20,4 +20,13 @@ export class RegisterDto extends LoginDto {
 
   @MinLength(8)
   declare password: string;
+}
+
+export class VerifyCodeDto {
+  @IsUUID()
+  challengeId!: string;
+
+  @IsString()
+  @Matches(/^\d{6}$/)
+  code!: string;
 }

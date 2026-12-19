@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
@@ -13,8 +14,46 @@ export class AuthRepository {
     return this.prisma.user.create({ data: { name, email, passwordHash } });
   }
 
-  createSession(id: string, userId: string, refreshHash: string, expiresAt: Date) {
-    return this.prisma.authSession.create({ data: { id, userId, refreshHash, expiresAt } });
+  async issueChallenge(userId: string, id: string, codeHash: string, expiresAt: Date, cooldownBefore: Date) {
+    const updated = await this.prisma.loginChallenge.updateMany({
+      where: { userId, createdAt: { lte: cooldownBefore } },
+      data: { id, codeHash, expiresAt, createdAt: new Date(), attempts: 0, consumedAt: null },
+    });
+    if (updated.count === 1) return true;
+    try {
+      await this.prisma.loginChallenge.create({ data: { userId, id, codeHash, expiresAt } });
+      return true;
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return false;
+      throw error;
+    }
+  }
+
+  findChallenge(id: string) {
+    return this.prisma.loginChallenge.findUnique({ where: { id }, include: { user: true } });
+  }
+
+  removeChallenge(id: string) {
+    return this.prisma.loginChallenge.deleteMany({ where: { id } });
+  }
+
+  recordFailedAttempt(id: string, maxAttempts: number) {
+    return this.prisma.loginChallenge.updateMany({
+      where: { id, attempts: { lt: maxAttempts }, consumedAt: null, expiresAt: { gt: new Date() } },
+      data: { attempts: { increment: 1 } },
+    });
+  }
+
+  consumeChallengeAndCreateSession(challengeId: string, codeHash: string, maxAttempts: number, session: { id: string; userId: string; refreshHash: string; expiresAt: Date }) {
+    return this.prisma.$transaction(async (transaction) => {
+      const consumed = await transaction.loginChallenge.updateMany({
+        where: { id: challengeId, codeHash, userId: session.userId, attempts: { lt: maxAttempts }, consumedAt: null, expiresAt: { gt: new Date() } },
+        data: { consumedAt: new Date() },
+      });
+      if (consumed.count !== 1) return false;
+      await transaction.authSession.create({ data: session });
+      return true;
+    });
   }
 
   findSession(id: string) {

@@ -1,14 +1,18 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma, User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { AuthRepository } from '../repositories/auth.repository';
-import { LoginDto, RegisterDto } from '../dto/auth.dto';
+import { MailService } from '../../../infrastructure/mail/mail.service';
+import { LoginDto, RegisterDto, VerifyCodeDto } from '../dto/auth.dto';
 
 export const ACCESS_SECONDS = 15 * 60;
 export const REFRESH_SECONDS = 7 * 24 * 60 * 60;
+const CODE_SECONDS = 5 * 60;
+const CODE_COOLDOWN_SECONDS = 60;
+const MAX_CODE_ATTEMPTS = 5;
 type Claims = { sub: string; sid: string; type: 'access' | 'refresh'; jti: string };
 
 @Injectable()
@@ -17,6 +21,7 @@ export class AuthService {
     private readonly repository: AuthRepository,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly mail: MailService,
   ) {}
 
   private publicUser(user: User) {
@@ -49,10 +54,44 @@ export class AuthService {
     }
   }
 
-  private async startSession(user: User) {
+  private codeHash(id: string, code: string) {
+    return createHmac('sha256', this.secret('refresh')).update(`${id}:${code}`).digest('hex');
+  }
+
+  private async startChallenge(user: User) {
+    const challengeId = randomUUID();
+    const code = randomInt(0, 1000000).toString().padStart(6, '0');
+    const expiresAt = new Date(Date.now() + CODE_SECONDS * 1000);
+    const issued = await this.repository.issueChallenge(
+      user.id, challengeId, this.codeHash(challengeId, code), expiresAt,
+      new Date(Date.now() - CODE_COOLDOWN_SECONDS * 1000),
+    );
+    if (!issued) throw new HttpException('Please wait one minute before requesting another code.', HttpStatus.TOO_MANY_REQUESTS);
+    try {
+      await this.mail.sendLoginCode(user.email, code);
+    } catch (error) {
+      await this.repository.removeChallenge(challengeId);
+      throw error;
+    }
+    return { challengeId, expiresIn: CODE_SECONDS };
+  }
+
+  async verifyCode(dto: VerifyCodeDto) {
+    const challenge = await this.repository.findChallenge(dto.challengeId);
+    if (!challenge || challenge.consumedAt || challenge.expiresAt <= new Date() || challenge.attempts >= MAX_CODE_ATTEMPTS) {
+      throw new UnauthorizedException('Invalid or expired verification code. Request a new code.');
+    }
+    const hash = this.codeHash(challenge.id, dto.code);
+    if (!timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(challenge.codeHash, 'hex'))) {
+      await this.repository.recordFailedAttempt(challenge.id, MAX_CODE_ATTEMPTS);
+      throw new UnauthorizedException('Invalid verification code.');
+    }
     const id = randomUUID();
-    const tokens = await this.tokens(user, id);
-    await this.repository.createSession(id, user.id, this.hash(tokens.refresh), new Date(Date.now() + REFRESH_SECONDS * 1000));
+    const tokens = await this.tokens(challenge.user, id);
+    const consumed = await this.repository.consumeChallengeAndCreateSession(challenge.id, hash, MAX_CODE_ATTEMPTS, {
+      id, userId: challenge.userId, refreshHash: this.hash(tokens.refresh), expiresAt: new Date(Date.now() + REFRESH_SECONDS * 1000),
+    });
+    if (!consumed) throw new UnauthorizedException('Invalid or expired verification code. Request a new code.');
     return tokens;
   }
 
@@ -61,7 +100,7 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, 12);
     try {
       const user = await this.repository.createUser(dto.name, dto.email, passwordHash);
-      return this.startSession(user);
+      return this.startChallenge(user);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException('Email is already registered');
@@ -75,7 +114,7 @@ export class AuthService {
     if (!user || Buffer.byteLength(dto.password) > 72 || !await bcrypt.compare(dto.password, user.passwordHash)) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    return this.startSession(user);
+    return this.startChallenge(user);
   }
 
   async refresh(token: string | undefined) {

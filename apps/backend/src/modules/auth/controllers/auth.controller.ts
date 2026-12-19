@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { LoginDto, RegisterDto } from '../dto/auth.dto';
+import { LoginDto, RegisterDto, VerifyCodeDto } from '../dto/auth.dto';
 import { AuthGuard, readCookie, type AuthenticatedRequest } from '../guards/auth.guard';
 import { ACCESS_SECONDS, AuthService, REFRESH_SECONDS } from '../services/auth.service';
 
@@ -12,7 +12,7 @@ export class AuthController {
     return { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' as const, path: '/' };
   }
 
-  private setSession(response: Response, session: Awaited<ReturnType<AuthService['login']>>) {
+  private setSession(response: Response, session: Awaited<ReturnType<AuthService['verifyCode']>>) {
     const options = this.cookieOptions();
     response.cookie('connect_access', session.access, { ...options, maxAge: ACCESS_SECONDS * 1000 });
     response.cookie('connect_refresh', session.refresh, { ...options, maxAge: REFRESH_SECONDS * 1000 });
@@ -20,14 +20,20 @@ export class AuthController {
   }
 
   @Post('register')
-  async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) response: Response) {
-    return this.setSession(response, await this.auth.register(dto));
+  async register(@Body() dto: RegisterDto) {
+    return this.auth.register(dto);
   }
 
   @Post('login')
   @HttpCode(200)
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    return this.setSession(response, await this.auth.login(dto));
+  async login(@Body() dto: LoginDto) {
+    return this.auth.login(dto);
+  }
+
+  @Post('verify')
+  @HttpCode(200)
+  async verify(@Body() dto: VerifyCodeDto, @Res({ passthrough: true }) response: Response) {
+    return this.setSession(response, await this.auth.verifyCode(dto));
   }
 
   @Post('refresh')

@@ -30,6 +30,7 @@ model User {
   passwordHash String
   role         Role          @default(USER)
   sessions     AuthSession[]
+  loginChallenge LoginChallenge?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 }
@@ -43,4 +44,16 @@ model AuthSession {
   createdAt    DateTime @default(now())
 
   @@index([userId])
+}
+
+
+model LoginChallenge {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash     String
+  attempts     Int      @default(0)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  consumedAt   DateTime?
 }

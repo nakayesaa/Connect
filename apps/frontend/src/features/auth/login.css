@@ -1,0 +1,138 @@
+.connect-login {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 100px 24px 82px;
+  background: radial-gradient(ellipse at 50% 44%, #f1f5f8 0%, #f9fafb 56%, #fdfdfd 100%);
+  color: #20384c;
+  isolation: isolate;
+}
+
+.connect-login::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../../assets/landing/hero/glass-atmosphere.webp') center / cover no-repeat;
+  opacity: .24;
+  pointer-events: none;
+}
+
+.login-home {
+  position: absolute;
+  top: 34px;
+  left: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344d61;
+  text-decoration: none;
+}
+
+.login-home:hover, .login-guest:hover { text-decoration: underline; }
+
+.login-content {
+  width: min(100%, 425px);
+  text-align: center;
+}
+
+.login-heading { margin-bottom: 40px; }
+.login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -.075em;
+  color: #566879;
+  text-decoration: none;
+  margin-bottom: 30px;
+}
+.login-brand-word { display: inline-block; }
+.login-brand-word span { color: #345b78; }
+.login-heading h1 {
+  margin: 0;
+  color: #20384c;
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+.login-heading p {
+  margin: 13px 0 0;
+  color: #58636d;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.login-form { display: flex; flex-direction: column; gap: 25px; text-align: left; }
+.login-field { display: grid; gap: 11px; }
+.login-field label { font-size: 15px; font-weight: 600; color: #20384c; }
+.login-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 23px;
+  border: 0;
+  border-radius: 999px;
+  color: #20384c;
+  background: linear-gradient(160deg, #fff, #f5f8fa);
+  box-shadow: 0 8px 20px #20384c13, 0 2px 5px #20384c0b, inset 0 1px 2px #fff;
+  outline: none;
+  font-size: 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.login-field input::placeholder { color: #687b8b; }
+.login-field input:focus { box-shadow: 0 0 0 3px #6388a638, 0 8px 20px #20384c13; }
+.login-password-field { position: relative; }
+.login-password-field input { padding-right: 58px; }
+.login-password-toggle {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #566f83;
+  cursor: pointer;
+}
+.login-password-toggle:hover { background: #dce7ef; }
+.login-submit {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 57px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #34536a, #20384c);
+  color: white;
+  box-shadow: 0 8px 20px #20384c26, inset 0 1px 1px #ffffff40;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.login-submit:hover { background: #345b78; transform: translateY(-2px); }
+.login-message { margin: -8px 0 0; color: #435767; font-size: 14px; line-height: 1.5; text-align: center; }
+.login-guest { display: inline-block; margin-top: 27px; color: #435767; font-size: 14px; font-weight: 500; text-decoration: none; }
+.connect-login a:focus-visible, .connect-login button:focus-visible { outline-color: #6388a6; }
+
+@media (max-width: 600px) {
+  .connect-login { padding: 100px 24px 50px; }
+  .login-home { top: 22px; left: 24px; }
+  .login-heading { margin-bottom: 32px; }
+  .login-heading h1 { font-size: 36px; }
+  .login-brand { margin-bottom: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-field input, .login-submit { transition: none; }
+}

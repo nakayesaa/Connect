@@ -19,6 +19,7 @@ const posters = [
 export default function Hero() {
   return (
     <section id="home" className="connect-hero" aria-labelledby="hero-title" style={{ backgroundImage: `url(${atmos})` }}>
+      <a className="connect-hero-login" href="/login">Log in</a>
       <div className="connect-hero-artwork" aria-hidden="true">
         {posters.map(({ src, name, position }) => (
           <div key={position} className={`connect-hero-poster connect-hero-poster--${position}`}>

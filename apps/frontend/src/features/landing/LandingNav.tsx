@@ -4,6 +4,7 @@ import './nav.css';
 const links = [
   { label: 'How it works', href: '#how-it-works' },
   { label: 'Explore plans', href: '#plans' },
+  { label: 'Log in', href: '/login' },
 ];
 
 export default function LandingNav() {

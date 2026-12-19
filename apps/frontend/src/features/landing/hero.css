@@ -22,6 +22,29 @@
   flex-direction: column;
 }
 
+.connect-hero-login {
+  position: absolute;
+  z-index: 2;
+  top: 26px;
+  right: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 21px;
+  border: 1px solid #ffffffcf;
+  border-radius: 999px;
+  background: #ffffffb0;
+  color: #20384c;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+}
+.connect-hero-login:hover { background: #fff; }
+@media (max-width: 640px) {
+  .connect-hero-login { top: 14px; right: 16px; padding: 10px 16px; }
+}
+
 .connect-hero-brand { font-size: 1.75rem; font-weight: 700; letter-spacing: -.075em; color: #566879; margin-bottom: 22px; }
 .connect-hero-brand span { color: #345b78; }
 

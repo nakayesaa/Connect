@@ -97,7 +97,42 @@ model Commitment {
   plan      Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+  payments  Payment[]
 
   @@id([planId, userId])
   @@index([userId])
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUND_REQUIRED
+  REFUND_PENDING
+  REFUNDED
+  REVIEW_REQUIRED
+}
+
+model Payment {
+  id                String        @id @default(uuid())
+  planId            String
+  userId            String
+  commitment        Commitment    @relation(fields: [planId, userId], references: [planId, userId], onDelete: Restrict)
+  amountRupiah      Int
+  status            PaymentStatus @default(PENDING)
+  snapToken         String?
+  redirectUrl       String?
+  checkoutExpiresAt DateTime?
+  checkoutLeaseUntil DateTime?
+  providerStatus    String?
+  transactionId     String?       @unique
+  paidAt            DateTime?
+  checkedAt         DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([planId, userId, createdAt])
+  @@index([planId, status])
+  @@index([status, checkedAt])
 }

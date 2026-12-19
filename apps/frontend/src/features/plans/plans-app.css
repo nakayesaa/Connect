@@ -16,7 +16,7 @@
   height: clamp(360px, 46vh, 520px);
   z-index: -1;
   pointer-events: none;
-  opacity: .24;
+  opacity: .10;
   background: linear-gradient(0deg, #f3f6f8 0%, #f3f6f800 70%), url('../../assets/landing/hero/glass-atmosphere.webp') center / cover no-repeat;
 }
 .plan-sidebar {

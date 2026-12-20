@@ -67,7 +67,7 @@
 .footer-message::before { content: ''; position: absolute; inset: -90px -7vw -1px; z-index: -1; background: linear-gradient(180deg, transparent, #e4edf0 44%, #eaf0f1 78%, #eef3f3); }
 .footer-message h2 { margin: 0; font-size: clamp(56px, 8.6vw, 124px); line-height: .94; letter-spacing: -.08em; font-weight: 550; }
 .footer-message h2 span { color: #7393a3; }
-.footer-cta { display: inline-flex; align-items: center; gap: 22px; margin-top: 32px; border-radius: 99px; padding: 16px 25px; color: #fff; background: #213d50; font-weight: 600; box-shadow: 0 9px 22px #27485d24; }
+.footer-cta { display: inline-flex; align-items: center; margin-top: 32px; border-radius: 99px; padding: 16px 25px; color: #fff; background: #213d50; font-weight: 600; box-shadow: 0 9px 22px #27485d24; }
 .footer-cta:hover { background: #365e73; }
 .footer-links { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid #c4d4d9; padding-top: 24px; }
 .footer-brand { font-size: 28px; font-weight: 700; letter-spacing: -.085em; }

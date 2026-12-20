@@ -44,7 +44,7 @@ export default function LandingFooter() {
       </div>
       <div className="footer-message">
         <h2>Good plans.<br /><span>Better together.</span></h2>
-        <a className="footer-cta" href="/plans">Find your people <span aria-hidden="true">↗</span></a>
+        <a className="footer-cta" href="/plans">Find your people</a>
       </div>
       <div className="footer-links">
         <a className="footer-brand" href="#top">connect.</a>

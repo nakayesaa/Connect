@@ -204,7 +204,8 @@
   overflow: hidden;
   border-radius: 15px;
   background: white;
-  box-shadow: 0 12px 32px #20384c12;
+  border: 1px solid #dbe5eb;
+  box-shadow: 0 2px 4px #20384c0b, 0 12px 28px #20384c17, inset 0 1px 0 #fff;
   transition: transform .2s, box-shadow .2s;
 }
 .plan-card:hover { transform: translateY(-4px); box-shadow: 0 16px 35px #20384c1e; }
@@ -220,6 +221,7 @@
 .plan-card p { color: var(--plan-muted); margin: 0; font-size: 14px; }
 .plan-card-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; font-size: 14px; }
 .plan-card-footer span { color: var(--plan-muted); }
+.plan-card-footer span b { color: #24465e; font-weight: 700; font-size: 1.08em; }
 .plan-empty { text-align: center; padding: 70px 20px; color: var(--plan-muted); }
 .plan-empty h2 { color: var(--plan-ink); font-size: 28px; letter-spacing: -.04em; }
 .plan-empty p { margin: 8px 0 24px; }

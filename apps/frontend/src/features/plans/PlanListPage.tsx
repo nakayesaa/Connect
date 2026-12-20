@@ -82,7 +82,7 @@ export default function PlanListPage({ scope = 'public' }: { scope?: 'public' | 
                     <span className="plan-status">{statuses[plan.status]}</span>
                     <h2>{plan.title}</h2>
                     <p>{plan.location} · {formatDate(plan.startsAt)}</p>
-                    <div className="plan-card-footer"><strong>{formatPrice(plan.priceRupiah)}</strong><span>{plan.interestedCount}/{plan.participantTarget} interested</span></div>
+                    <div className="plan-card-footer"><strong>{formatPrice(plan.priceRupiah)}</strong><span><b>{plan.interestedCount}/{plan.participantTarget}</b> interested</span></div>
                   </div>
                 </a>
               ))}

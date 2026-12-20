@@ -36,6 +36,7 @@ export default function PlanShowcase() {
     if (!section || !track) return;
     let frame = 0;
     let lastProgress = -1;
+    let visible = false;
     const media = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 750px)');
 
     const update = () => {
@@ -47,17 +48,27 @@ export default function PlanShowcase() {
       track.style.setProperty('--scroll-progress', String(progress));
     };
     const scheduleUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
+      if (visible && !media.matches && !frame) frame = window.requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) scheduleUpdate();
+    });
+    observer.observe(section);
+    const onMediaChange = () => {
+      if (media.matches) update();
+      else scheduleUpdate();
     };
     update();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate);
-    media.addEventListener('change', scheduleUpdate);
+    media.addEventListener('change', onMediaChange);
     return () => {
+      observer.disconnect();
       window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
-      media.removeEventListener('change', scheduleUpdate);
+      media.removeEventListener('change', onMediaChange);
     };
   }, []);
 

@@ -99,8 +99,7 @@
   padding: 20px 26px;
   border-radius: 20px;
   border: 1px solid #dce2e6;
-  background: #ffffffeb;
-  backdrop-filter: blur(12px);
+  background: #fffffff5;
   box-shadow: 0 12px 36px #20384c0c;
 }
 .connect-plans-detail h3 { font-size: 1.15rem; font-weight: 700; color: #20384c; }

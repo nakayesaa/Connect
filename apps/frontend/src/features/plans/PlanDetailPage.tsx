@@ -69,8 +69,10 @@ export default function PlanDetailPage({ id }: { id: string }) {
                 <p className="plan-description">{plan.description}</p>
               </article>
               <aside className="plan-detail-info">
-                <strong className="plan-detail-price">{formatPrice(plan.priceRupiah)}</strong>
-                <span>per person</span>
+                <div className="plan-detail-cost">
+                  <strong className="plan-detail-price">{formatPrice(plan.priceRupiah)}</strong>
+                  <span>per person</span>
+                </div>
                 <div className="commitment-progress">
                   <div><strong>{plan.interestedCount}</strong><span> / {plan.participantTarget} interested</span></div>
                   <progress value={plan.interestedCount} max={plan.participantTarget} aria-label="Participant interest" />
@@ -81,17 +83,19 @@ export default function PlanDetailPage({ id }: { id: string }) {
                   <div><dt>Interest closes</dt><dd>{formatDate(plan.interestDeadline)}</dd></div>
                   <div><dt>Payment closes</dt><dd>{formatDate(plan.paymentDeadline)}</dd></div>
                 </dl>
-                {user?.id === plan.organizerId ? <a className="plan-primary" href={`/plans/${id}/edit`}>Manage participants</a> : sessionReady && (
-                  <>
-                    {plan.status === 'OPEN_INTEREST' && (user
-                      ? <button className={joined ? 'plan-secondary' : 'plan-primary'} disabled={busy} onClick={changeCommitment}>{busy ? 'Updating…' : joined ? 'Withdraw interest' : "I'm interested"}</button>
-                      : <a className="plan-primary" href={'/login?next=' + encodeURIComponent(window.location.pathname)}>Log in to join</a>)}
-                    {joined && plan.status === 'OPEN_INTEREST' && <p className="commitment-note">You're interested. Payment opens when the target is reached.</p>}
-                    {plan.status === 'PAYMENT_OPEN' && <p className="commitment-note">{joined ? "You're committed. Payment is now open." : 'The participant target has been reached.'}</p>}
-                    {joined && ['CANCELLED', 'EXPIRED', 'CONFIRMED'].includes(plan.status) && <p className="commitment-note">You committed to this plan. Status: {statuses[plan.status]}.</p>}
-                  </>
-                )}
-                {actionMessage && <p className="plan-message" role="alert">{actionMessage}</p>}
+                <div className="plan-detail-action">
+                  {user?.id === plan.organizerId ? <a className="plan-primary" href={`/plans/${id}/edit`}>Manage participants</a> : sessionReady && (
+                    <>
+                      {plan.status === 'OPEN_INTEREST' && (user
+                        ? <button className={joined ? 'plan-secondary' : 'plan-primary'} disabled={busy} onClick={changeCommitment}>{busy ? 'Updating…' : joined ? 'Withdraw interest' : "I'm interested"}</button>
+                        : <a className="plan-primary" href={'/login?next=' + encodeURIComponent(window.location.pathname)}>Log in to join</a>)}
+                      {joined && plan.status === 'OPEN_INTEREST' && <p className="commitment-note">You're interested. Payment opens when the target is reached.</p>}
+                      {plan.status === 'PAYMENT_OPEN' && <p className="commitment-note">{joined ? "You're committed. Payment is now open." : 'The participant target has been reached.'}</p>}
+                      {joined && ['CANCELLED', 'EXPIRED', 'CONFIRMED'].includes(plan.status) && <p className="commitment-note">You committed to this plan. Status: {statuses[plan.status]}.</p>}
+                    </>
+                  )}
+                  {actionMessage && <p className="plan-message" role="alert">{actionMessage}</p>}
+                </div>
               </aside>
             </div>
           </>

@@ -12,11 +12,25 @@ const navigation = [
 
 export function PlanShell({ children, active = 'explore' }: { children: ReactNode; active?: 'explore' | 'mine' | 'committed' | 'create' }) {
   const [user, setUser] = useState<User | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutMessage, setLogoutMessage] = useState('');
   useEffect(() => {
     let mounted = true;
     authApi.session().then(session => { if (mounted) setUser(session); });
     return () => { mounted = false; };
   }, []);
+  async function logout() {
+    setLoggingOut(true);
+    setLogoutMessage('');
+    try {
+      await authApi.logout();
+      window.location.assign('/plans');
+    } catch (error) {
+      setLogoutMessage(error instanceof Error ? error.message : 'Unable to log out.');
+      setLoggingOut(false);
+    }
+  }
+
   const login = '/login?next=' + encodeURIComponent(window.location.pathname);
   return (
     <div className="plan-app">
@@ -32,10 +46,14 @@ export function PlanShell({ children, active = 'explore' }: { children: ReactNod
             </a>
           ))}
         </nav>
+        <div className="plan-sidebar-profile">
         <a className="plan-sidebar-account" href={user ? '/account' : login} aria-label={user ? `Account: ${user.name}` : 'Log in'}>
           {user ? <span className="plan-account-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span> : <span className="plan-account-guest">Log in</span>}
           {user && <span className="plan-nav-tooltip" aria-hidden="true">{user.name}</span>}
         </a>
+        {user && <button className="plan-sidebar-logout" onClick={logout} disabled={loggingOut}>{loggingOut ? 'Logging out…' : 'Log out'}</button>}
+        {logoutMessage && <p className="plan-logout-message" role="alert">{logoutMessage}</p>}
+        </div>
       </aside>
       <main className="plan-main">{children}</main>
     </div>

@@ -338,3 +338,12 @@
 .plan-participants-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .plan-participants-heading h2 { margin: 0; }
 .plan-participants li .participant-payment-status { color: var(--plan-ink); font-weight: 650; text-align: right; }
+
+.plan-sidebar-profile { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.plan-sidebar-logout { color: var(--plan-muted); font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer; }
+.plan-sidebar-logout:hover { color: var(--plan-ink); background: #ffffffb8; }
+.plan-sidebar-logout:disabled { opacity: .6; cursor: default; }
+.plan-logout-message { max-width: 95px; font-size: 11px; color: #9b4545; text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .plan-sidebar-profile { flex-direction: row; margin: 0; }
+}

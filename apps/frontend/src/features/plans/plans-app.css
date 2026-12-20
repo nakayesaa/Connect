@@ -333,3 +333,8 @@
 .plan-payment-personal strong { display: block; font-weight: 650; font-size: 21px; margin: 4px 0; }
 .plan-payment-history summary { cursor: pointer; color: var(--plan-muted); font-size: 14px; }
 .plan-payment-history li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid #e1e8ed; font-size: 14px; }
+
+.plan-editor .plan-payment { margin-top: 32px; }
+.plan-participants-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.plan-participants-heading h2 { margin: 0; }
+.plan-participants li .participant-payment-status { color: var(--plan-ink); font-weight: 650; text-align: right; }

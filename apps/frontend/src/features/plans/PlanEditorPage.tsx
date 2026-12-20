@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { authApi } from '../auth/auth-api';
-import { categories, planApi, statuses, type Category, type Plan, type PlanInput } from './plan-api';
+import { categories, planApi, statuses, type Category, type Plan, type PlanInput, type PlanStatus } from './plan-api';
 import PlanParticipants from './PlanParticipants';
+import PlanPayment from './PlanPayment';
 import { PlanShell } from './PlanShell';
 
 function localDate(value: string) {
@@ -23,6 +24,10 @@ export default function PlanEditorPage({ id }: { id?: string }) {
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState('');
   const [confirm, setConfirm] = useState<'delete' | 'cancel' | null>(null);
+
+  const applyPaymentStatus = useCallback((status: PlanStatus) => {
+    setPlan(previous => previous && (previous.status === status ? previous : { ...previous, status }));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -141,7 +146,8 @@ export default function PlanEditorPage({ id }: { id?: string }) {
               {plan.status !== 'DRAFT' && <a className="plan-secondary" href={`/plans/${plan.id}`}>View public plan</a>}
               {plan.status === 'OPEN_INTEREST' && <button className="plan-danger" disabled={busy} onClick={() => setConfirm('cancel')}>Cancel plan</button>}
             </div>}
-            {plan && plan.status !== 'DRAFT' && <PlanParticipants id={plan.id} />}
+            {plan && ['PAYMENT_OPEN', 'CONFIRMED', 'EXPIRED', 'CANCELLED'].includes(plan.status) && <PlanPayment id={plan.id} joined={false} status={plan.status} onStatus={applyPaymentStatus} />}
+            {plan && plan.status !== 'DRAFT' && <PlanParticipants id={plan.id} status={plan.status} />}
             {confirm && <div className="plan-confirm" role="alert"><p>{confirm === 'delete' ? 'Delete this draft?' : 'Cancel this published plan?'}</p><button className="plan-danger" disabled={busy} onClick={() => changeStatus(confirm)}>Confirm</button><button className="plan-secondary" onClick={() => setConfirm(null)}>Keep plan</button></div>}
           </>
         )}

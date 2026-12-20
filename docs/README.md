@@ -60,6 +60,8 @@ A committed participant can create or resume checkout through `POST /api/plans/:
 
 A plan becomes CONFIRMED when enough distinct participants have settled their payments on time. A periodic backend task reconciles payment attempts, expires unpaid transactions, closes plans that miss deadlines and requests refunds with a stable refund key. Refunds are tracked as required, pending or refunded based on the provider response. Provider failures remain retryable, and unexpected or partial refund outcomes remain marked for review.
 
+From the plan detail page, committed participants can open Midtrans hosted checkout, resume an existing checkout, refresh their verified payment status, and review payment and refund history. Organizers can view payment progress and each participant’s payment status on their plan management page. The hosted checkout uses the redirect URL returned by the backend and returns to the plan detail page.
+
 For actual Sandbox webhooks, configure the Midtrans Payment Notification URL to a reachable HTTPS backend at /api/payments/midtrans/notification. Local development also supports server-side status synchronization without a public webhook address. See https://docs.midtrans.com/docs/snap-snap-integration-guide and https://docs.midtrans.com/docs/https-notification-webhooks.
 
 Plan lifecycle emails are queued in the same database transaction as their corresponding state change. The background task sends payment-open, payment-received, confirmation, cancellation, expiry and refund notifications and retries failed deliveries. A unique event per plan and recipient prevents duplicate queue records. Delivery is at least once, so a process failure after SMTP accepts a message can lead to a duplicate email.

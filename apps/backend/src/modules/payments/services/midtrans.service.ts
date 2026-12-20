@@ -50,13 +50,15 @@ export class MidtransService {
     const minutes = Math.min(7 * 24 * 60, Math.floor((deadline.getTime() - now.getTime()) / 60000));
     if (minutes < 1) throw new ServiceUnavailableException('Not enough time remains to open checkout');
     const startTime = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 19).replace('T', ' ') + ' +0700';
+    const returnUrl = (this.config.get<string>('FRONTEND_ORIGIN') || 'http://localhost:5173') + '/plans/' + planId;
     const { response, data } = await this.call(SNAP_URL, 'POST', {
       transaction_details: { order_id: orderId, gross_amount: amount },
       customer_details: { first_name: customer.name, email: customer.email },
       enabled_payments: ['gopay'],
       expiry: { start_time: startTime, unit: 'minutes', duration: minutes },
       page_expiry: { unit: 'minutes', duration: minutes },
-      callbacks: { finish: (this.config.get<string>('FRONTEND_ORIGIN') || 'http://localhost:5173') + '/plans/' + planId },
+      callbacks: { finish: returnUrl, error: returnUrl },
+      gopay: { enable_callback: true, callback_url: returnUrl },
     });
     if (!response.ok || typeof data?.token !== 'string' || typeof data?.redirect_url !== 'string') {
       throw new BadGatewayException('Midtrans could not create checkout');

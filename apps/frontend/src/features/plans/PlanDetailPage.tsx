@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { authApi, type User } from '../auth/auth-api';
-import { categories, formatDate, formatPrice, planApi, statuses, type Commitment, type Plan } from './plan-api';
+import { categories, formatDate, formatPrice, planApi, statuses, type Commitment, type Plan, type PlanStatus } from './plan-api';
 import { PlanShell } from './PlanShell';
+import PlanPayment from './PlanPayment';
 
 export default function PlanDetailPage({ id }: { id: string }) {
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -11,6 +12,10 @@ export default function PlanDetailPage({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [actionMessage, setActionMessage] = useState('');
+
+  const applyPaymentStatus = useCallback((status: PlanStatus) => {
+    setPlan(previous => previous && (previous.status === status ? previous : { ...previous, status }));
+  }, []);
 
   function applyCommitment(commitment: Commitment) {
     setJoined(commitment.joined);
@@ -97,6 +102,7 @@ export default function PlanDetailPage({ id }: { id: string }) {
                   {actionMessage && <p className="plan-message" role="alert">{actionMessage}</p>}
                 </div>
               </aside>
+              {sessionReady && ['PAYMENT_OPEN', 'CONFIRMED', 'EXPIRED', 'CANCELLED'].includes(plan.status) && <PlanPayment id={id} joined={joined} status={plan.status} onStatus={applyPaymentStatus} />}
             </div>
           </>
         )}

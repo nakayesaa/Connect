@@ -36,8 +36,18 @@ export type Plan = PlanInput & {
 };
 
 export type Commitment = { joined: boolean; interestedCount: number; participantTarget: number; status: PlanStatus };
+export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'EXPIRED' | 'REFUND_REQUIRED' | 'REFUND_PENDING' | 'REFUNDED' | 'REVIEW_REQUIRED';
+export type Payment = { orderId: string; amountRupiah: number; status: PaymentStatus; paidAt: string | null; createdAt: string };
+export type PaymentSummary = { status: PlanStatus; paidCount: number; participantTarget: number };
+export type PaymentHistory = PaymentSummary & { payments: Payment[] };
+export type Checkout = Payment & { token: string; redirectUrl: string; expiresAt: string };
+export const paymentStatuses: Record<PaymentStatus, string> = {
+  PENDING: 'Awaiting payment', PAID: 'Paid', FAILED: 'Payment failed', EXPIRED: 'Payment expired',
+  REFUND_REQUIRED: 'Refund pending', REFUND_PENDING: 'Refund in progress', REFUNDED: 'Refunded', REVIEW_REQUIRED: 'Under review',
+};
+
 export type Participants = {
-  items: { createdAt: string; user: { id: string; name: string } }[];
+  items: { createdAt: string; user: { id: string; name: string }; payments: { id: string; status: PaymentStatus; amountRupiah: number; paidAt: string | null }[] }[];
   total: number;
   page: number;
   limit: number;
@@ -64,6 +74,10 @@ const json = (method: string, data?: object): RequestInit => ({
 
 export const planApi = {
   list: (params: URLSearchParams, scope: 'public' | 'mine' | 'committed' = 'public') => request<PlanList>((scope === 'public' ? '' : '/' + scope) + '?' + params.toString(), {}, scope !== 'public'),
+  paymentSummary: (id: string) => request<PaymentSummary>(`/${id}/payments`),
+  paymentHistory: (id: string) => request<PaymentHistory>(`/${id}/payment`, {}, true),
+  checkout: (id: string) => request<Checkout>(`/${id}/payment/checkout`, { method: 'POST' }, true),
+  syncPayment: (id: string) => request<PaymentHistory>(`/${id}/payment/sync`, { method: 'POST' }, true),
   commitment: (id: string) => request<Commitment>(`/${id}/commitment`, {}, true),
   join: (id: string) => request<Commitment>(`/${id}/commitment`, { method: 'PUT' }, true),
   withdraw: (id: string) => request<Commitment>(`/${id}/commitment`, { method: 'DELETE' }, true),

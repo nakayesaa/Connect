@@ -10,7 +10,7 @@ The hero takes inspiration from [Luma](https://luma.com/), with a large centered
 
 ## Tech stack
 
-The project uses TypeScript in an npm workspace. The frontend uses React, Vite, and Tailwind CSS. The backend uses NestJS for the REST API, PostgreSQL with Prisma for persistence, JWT access and refresh tokens for authentication, and local storage for uploads. Midtrans Snap Sandbox handles test checkout, Nodemailer handles email, and Jest with Supertest covers HTTP end-to-end testing.
+The project uses TypeScript in an npm workspace. The frontend uses React, Vite, and Tailwind CSS. The backend uses NestJS for the REST API, PostgreSQL with Prisma ORM 7 and the PostgreSQL driver adapter for persistence, JWT access and refresh tokens for authentication, and local storage for uploads. Midtrans Snap Sandbox handles test checkout, Nodemailer handles email, and Jest with Supertest covers HTTP end-to-end testing.
 
 ## Architecture
 
@@ -21,6 +21,8 @@ The backend runs as a modular monolith under `apps/backend/src/modules`. Each fe
 The authentication module follows the controller, service, and repository architecture. Users register with a name, unique email address, and password. Passwords are hashed with bcrypt. The default role is USER. ADMIN is reserved for administrative access and cannot be selected during registration.
 
 The API exposes `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/verify`, `POST /api/auth/refresh`, `POST /api/auth/logout`, and `GET /api/auth/me`. Registration and login issue a verification challenge and send a six-digit code by email. Codes expire after five minutes, allow five incorrect attempts, and are usable once. A new code can be requested after one minute by logging in again. The database stores an HMAC of the code rather than the code itself. Verifying the code consumes the challenge and creates the session in one database transaction. Access tokens expire after 15 minutes. Refresh tokens expire after seven days and rotate on use. Both are stored in HTTP-only same-site cookies. Prisma stores the refresh token hash in an AuthSession record. Logging out revokes the session. AuthGuard verifies the current session, while the Roles decorator restricts endpoints to specified roles.
+
+The Prisma CLI reads its datasource from `apps/backend/prisma7.config.ts`, and the NestJS database service uses `@prisma/adapter-pg`. The generated client is built locally with `npm run db:generate`.
 
 Copy `apps/backend/.env.example` to `apps/backend/.env`, configure PostgreSQL and distinct random JWT secrets, then run `npm run db:generate` and `npm run db:migrate` from the workspace root. Run `npm run dev` to start both applications. For local development, run the Node processes in the same environment as PostgreSQL or configure a reachable database and API address.
 

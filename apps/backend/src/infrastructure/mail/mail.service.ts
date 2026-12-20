@@ -1,6 +1,6 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { PlanNotificationKind } from '@prisma/client';
+import type { PlanNotificationKind } from '../../generated/prisma/client';
 import { createTransport } from 'nodemailer';
 
 @Injectable()

@@ -1,4 +1,4 @@
-import { PlanCategory, PlanStatus } from '@prisma/client';
+import { PlanCategory, PlanStatus } from '../../../generated/prisma/client';
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsInt, IsISO8601, IsOptional, IsString, Length, Max, Min, ValidateIf } from 'class-validator';
 

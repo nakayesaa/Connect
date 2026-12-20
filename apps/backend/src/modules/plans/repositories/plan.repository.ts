@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Plan, Prisma } from '@prisma/client';
+import { Plan, Prisma } from '../../../generated/prisma/client';
 import { queuePlanNotification } from '../../../infrastructure/mail/plan-notification.repository';
 import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { PlanQueryDto } from '../dto/plan.dto';

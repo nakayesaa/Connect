@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { Plan, Prisma } from '@prisma/client';
+import { Plan, Prisma } from '../../../generated/prisma/client';
 import { CreatePlanDto, PlanQueryDto, UpdatePlanDto } from '../dto/plan.dto';
 import { effectivePlanStatus } from '../plan-status';
 import { PlanRepository } from '../repositories/plan.repository';

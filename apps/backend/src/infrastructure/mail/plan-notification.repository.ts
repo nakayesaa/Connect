@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PlanNotificationKind, Prisma } from '@prisma/client';
+import { PlanNotificationKind, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../database/prisma.service';
 
 export async function queuePlanNotification(transaction: Prisma.TransactionClient, planId: string, kind: PlanNotificationKind, userId?: string) {

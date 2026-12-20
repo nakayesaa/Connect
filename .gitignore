@@ -8,3 +8,5 @@ uploads/
 *.tsbuildinfo
 
 .nvimlog
+
+/apps/backend/src/generated/prisma/

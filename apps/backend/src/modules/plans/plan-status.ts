@@ -1,4 +1,4 @@
-import type { Plan, PlanStatus } from '@prisma/client';
+import type { Plan, PlanStatus } from '../../generated/prisma/client';
 
 export function effectivePlanStatus(plan: Pick<Plan, 'status' | 'interestDeadline' | 'paymentDeadline'>): PlanStatus {
   const now = new Date();

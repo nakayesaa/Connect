@@ -1,5 +1,5 @@
 import { BadGatewayException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { Payment, PaymentStatus, Plan, Prisma } from '@prisma/client';
+import { Payment, PaymentStatus, Plan, Prisma } from '../../../generated/prisma/client';
 import { queuePlanNotification } from '../../../infrastructure/mail/plan-notification.repository';
 import { effectivePlanStatus } from '../../plans/plan-status';
 import { PaymentRepository } from '../repositories/payment.repository';

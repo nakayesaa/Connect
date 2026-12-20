@@ -1,10 +1,12 @@
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum PlanCategory {
@@ -26,24 +28,24 @@ enum PlanStatus {
 }
 
 model Plan {
-  id                 String       @id @default(uuid())
-  title              String
-  description        String
-  organizerId        String?
-  organizer          User?        @relation(fields: [organizerId], references: [id], onDelete: Restrict)
-  commitments        Commitment[]
-  notifications      PlanNotification[]
-  category           PlanCategory @default(OTHER)
-  status             PlanStatus   @default(DRAFT)
-  location           String?
-  startsAt           DateTime?
-  participantTarget  Int
-  priceRupiah        Int
-  interestDeadline   DateTime     @map("deadline")
-  paymentDeadline    DateTime?
-  coverPath          String?
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  id                String             @id @default(uuid())
+  title             String
+  description       String
+  organizerId       String?
+  organizer         User?              @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  commitments       Commitment[]
+  notifications     PlanNotification[]
+  category          PlanCategory       @default(OTHER)
+  status            PlanStatus         @default(DRAFT)
+  location          String?
+  startsAt          DateTime?
+  participantTarget Int
+  priceRupiah       Int
+  interestDeadline  DateTime           @map("deadline")
+  paymentDeadline   DateTime?
+  coverPath         String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   @@index([organizerId, createdAt])
   @@index([status, category, createdAt])
@@ -56,49 +58,48 @@ enum Role {
 }
 
 model User {
-  id           String        @id @default(uuid())
-  name         String
-  email        String        @unique
-  passwordHash String
-  role         Role          @default(USER)
-  sessions     AuthSession[]
-  loginChallenge LoginChallenge?
-  plans          Plan[]
-  commitments    Commitment[]
+  id                String             @id @default(uuid())
+  name              String
+  email             String             @unique
+  passwordHash      String
+  role              Role               @default(USER)
+  sessions          AuthSession[]
+  loginChallenge    LoginChallenge?
+  plans             Plan[]
+  commitments       Commitment[]
   planNotifications PlanNotification[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model AuthSession {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshHash  String
-  expiresAt    DateTime
-  createdAt    DateTime @default(now())
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshHash String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
 
   @@index([userId])
 }
 
-
 model LoginChallenge {
-  id           String   @id @default(uuid())
-  userId       String   @unique
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  codeHash     String
-  attempts     Int      @default(0)
-  expiresAt    DateTime
-  createdAt    DateTime @default(now())
-  consumedAt   DateTime?
+  id         String    @id @default(uuid())
+  userId     String    @unique
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  consumedAt DateTime?
 }
 
 model Commitment {
   planId    String
   userId    String
-  plan      Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  plan      Plan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
   payments  Payment[]
 
   @@id([planId, userId])
@@ -117,22 +118,22 @@ enum PaymentStatus {
 }
 
 model Payment {
-  id                String        @id @default(uuid())
-  planId            String
-  userId            String
-  commitment        Commitment    @relation(fields: [planId, userId], references: [planId, userId], onDelete: Restrict)
-  amountRupiah      Int
-  status            PaymentStatus @default(PENDING)
-  snapToken         String?
-  redirectUrl       String?
-  checkoutExpiresAt DateTime?
+  id                 String        @id @default(uuid())
+  planId             String
+  userId             String
+  commitment         Commitment    @relation(fields: [planId, userId], references: [planId, userId], onDelete: Restrict)
+  amountRupiah       Int
+  status             PaymentStatus @default(PENDING)
+  snapToken          String?
+  redirectUrl        String?
+  checkoutExpiresAt  DateTime?
   checkoutLeaseUntil DateTime?
-  providerStatus    String?
-  transactionId     String?       @unique
-  paidAt            DateTime?
-  checkedAt         DateTime?
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  providerStatus     String?
+  transactionId      String?       @unique
+  paidAt             DateTime?
+  checkedAt          DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   @@index([planId, userId, createdAt])
   @@index([planId, status])

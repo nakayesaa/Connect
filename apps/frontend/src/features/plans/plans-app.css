@@ -164,8 +164,8 @@
   white-space: nowrap;
   border: 0;
 }
-.plan-primary { background: linear-gradient(180deg, #34536a, #20384c); color: white; box-shadow: 0 8px 20px #20384c20, inset 0 1px 1px #ffffff35; }
-.plan-primary:hover { background: #345b78; }
+.plan-primary { background: #282828; color: white; box-shadow: 0 8px 20px #0000001a; }
+.plan-primary:hover { background: #414141; }
 .plan-secondary { background: #ffffff; color: var(--plan-ink); box-shadow: 0 4px 14px #20384c0e; }
 .plan-danger { background: #f9e9e5; color: #a43d2e; }
 .plan-primary:disabled, .plan-secondary:disabled, .plan-danger:disabled { opacity: .55; cursor: default; }

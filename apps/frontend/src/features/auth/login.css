@@ -113,15 +113,15 @@
   margin-top: 14px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, #34536a, #20384c);
+  background: #282828;
   color: white;
-  box-shadow: 0 8px 20px #20384c26, inset 0 1px 1px #ffffff40;
+  box-shadow: 0 8px 20px #0000001a;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: background .2s, transform .2s;
 }
-.login-submit:hover { background: #345b78; transform: translateY(-2px); }
+.login-submit:hover { background: #414141; transform: translateY(-2px); }
 .login-message { margin: -8px 0 0; color: #435767; font-size: 14px; line-height: 1.5; text-align: center; }
 .login-guest { display: inline-block; margin-top: 27px; color: #435767; font-size: 14px; font-weight: 500; text-decoration: none; }
 .connect-login a:focus-visible, .connect-login button:focus-visible { outline-color: #6388a6; }

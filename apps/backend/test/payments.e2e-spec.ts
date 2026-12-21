@@ -23,6 +23,7 @@ suite('Midtrans Sandbox payment workflow (PostgreSQL)', () => {
   const refundKeys: string[] = [];
   const sendPlanUpdate = jest.fn<Promise<void>, [string, string, string, string]>().mockResolvedValue(undefined);
   let checkoutRequests = 0;
+  let rejectNextRefund = false;
 
   beforeAll(async () => {
     process.env.DATABASE_URL = databaseUrl!;
@@ -58,6 +59,10 @@ suite('Midtrans Sandbox payment workflow (PostgreSQL)', () => {
         expect(body.amount).toBe(order.amount);
         expect(body.refund_key).toBe(id);
         refundKeys.push(body.refund_key);
+        if (rejectNextRefund) {
+          rejectNextRefund = false;
+          return Response.json({ status_code: '414', status_message: 'Insufficient merchant funds' });
+        }
         order.status.transaction_status = 'refund';
         return Response.json({ status_code: '200' });
       }
@@ -175,17 +180,20 @@ suite('Midtrans Sandbox payment workflow (PostgreSQL)', () => {
     const unsent = await prisma.planNotification.findFirst({ where: { planId: { in: [id, failed] }, sentAt: null, availableAt: { gt: new Date() } } });
     expect(unsent).not.toBeNull();
     await prisma.planNotification.updateMany({ where: { planId: { in: [id, failed] }, sentAt: null }, data: { availableAt: new Date(0) } });
+    rejectNextRefund = true;
+    const awaitingRefund = await http.post(`/api/plans/${failed}/payment/sync`).set('Cookie', first).expect(200);
+    expect(awaitingRefund.body.payments[0].status).toBe('REFUND_REQUIRED');
     await maintenance.run();
     await maintenance.run();
     expect((await prisma.plan.findUniqueOrThrow({ where: { id: failed } })).status).toBe('EXPIRED');
     expect((await prisma.payment.findUniqueOrThrow({ where: { id: firstPayment.orderId } })).status).toBe('REFUNDED');
     expect((await prisma.payment.findUniqueOrThrow({ where: { id: secondPayment.orderId } })).status).toBe('EXPIRED');
-    expect(refundKeys).toEqual([firstPayment.orderId]);
+    expect(refundKeys).toEqual([firstPayment.orderId, firstPayment.orderId]);
     providerStatus(secondPayment.orderId, 'settlement');
     await http.post(hook).send(notification(secondPayment.orderId)).expect(200);
     expect((await prisma.payment.findUniqueOrThrow({ where: { id: secondPayment.orderId } })).status).toBe('REFUNDED');
     expect((await prisma.plan.findUniqueOrThrow({ where: { id: failed } })).status).toBe('EXPIRED');
-    expect(refundKeys).toEqual([firstPayment.orderId, secondPayment.orderId]);
+    expect(refundKeys).toEqual([firstPayment.orderId, firstPayment.orderId, secondPayment.orderId]);
     await maintenance.run();
     expect(await prisma.planNotification.count({ where: { planId: { in: [id, failed] }, sentAt: null } })).toBe(0);
     expect(sendPlanUpdate.mock.calls.map(call => call[3])).toEqual(expect.arrayContaining(['PAYMENT_OPEN', 'PAYMENT_RECEIVED', 'CONFIRMED', 'EXPIRED', 'REFUNDED']));

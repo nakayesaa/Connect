@@ -1,4 +1,4 @@
-import { BadGatewayException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Payment, PaymentStatus, Plan, Prisma } from '../../../generated/prisma/client';
 import { queuePlanNotification } from '../../../infrastructure/mail/plan-notification.repository';
 import { effectivePlanStatus } from '../../plans/plan-status';
@@ -7,6 +7,8 @@ import { MidtransService, MidtransStatus } from './midtrans.service';
 
 @Injectable()
 export class PaymentService {
+  private readonly logger = new Logger(PaymentService.name);
+
   constructor(private readonly repository: PaymentRepository, private readonly midtrans: MidtransService) {}
 
   private async plan(planId: string, transaction?: Prisma.TransactionClient) {
@@ -190,7 +192,12 @@ export class PaymentService {
     }
     const updated = await this.applyStatus(payment, response, observedAt);
     if (updated.status === 'REFUND_REQUIRED' && response.transaction_status === 'settlement') {
-      await this.midtrans.refund(updated.id, updated.amountRupiah);
+      try {
+        await this.midtrans.refund(updated.id, updated.amountRupiah);
+      } catch {
+        this.logger.warn(`Refund ${updated.id} remains required; will retry`);
+        return updated;
+      }
       await this.repository.markRefundPending(updated.id);
       const refunded = await this.midtrans.status(updated.id);
       if (refunded) return this.applyStatus(updated, refunded, new Date());

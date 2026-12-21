@@ -1,4 +1,4 @@
-import { BadGatewayException, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { BadGatewayException, Injectable, Logger, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
@@ -18,6 +18,8 @@ const API_URL = 'https://api.sandbox.midtrans.com/v2';
 
 @Injectable()
 export class MidtransService {
+  private readonly logger = new Logger(MidtransService.name);
+
   constructor(private readonly config: ConfigService) {}
 
   get configured() {
@@ -86,7 +88,11 @@ export class MidtransService {
       amount,
       reason: 'Connect plan did not meet its payment target',
     });
-    if (!response.ok || String(data?.status_code) !== '200') throw new BadGatewayException('Midtrans has not accepted the refund');
+    if (!response.ok || String(data?.status_code) !== '200') {
+      const code = String(data?.status_code || response.status);
+      this.logger.warn(`Midtrans refund rejected for ${orderId} (code ${/^\d+$/.test(code) ? code : response.status})`);
+      throw new BadGatewayException('Midtrans has not accepted the refund');
+    }
   }
 
   verifyNotification(body: unknown): string {

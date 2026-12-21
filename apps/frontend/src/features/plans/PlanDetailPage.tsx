@@ -67,7 +67,7 @@ export default function PlanDetailPage({ id }: { id: string }) {
             <div className="plan-detail-cover">{plan.coverUrl && <img src={plan.coverUrl} alt={plan.title} />}</div>
             <div className="plan-detail-layout">
               <article>
-                <p className="plan-status">{statuses[plan.status]} · {categories[plan.category]}</p>
+                <p className="plan-status" data-status={plan.status}>{statuses[plan.status]} · {categories[plan.category]}</p>
                 <h1>{plan.title}</h1>
                 <p className="plan-subtitle">Hosted by {plan.organizer.name}</p>
                 <h2>About the plan</h2>

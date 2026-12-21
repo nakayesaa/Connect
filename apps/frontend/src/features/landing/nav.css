@@ -62,18 +62,18 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 21px;
-  border-radius: 100px;
-  color: #fff;
-  background: #171715;
+  padding: 10px 16px;
+  border-radius: var(--control-radius);
+  color: var(--control-ink);
+  background: #e0e0e0;
+  border: 1px solid #bdbdbd;
   white-space: nowrap;
   font-size: 14px;
   font-weight: 650;
   text-decoration: none;
-  box-shadow: 0 3px 0 #393834 inset;
   transition: transform .2s ease, background .2s ease;
 }
-.connect-nav-action:hover { background: #38342e; transform: translateY(-2px); }
+.connect-nav-action:hover { background: var(--control-active); transform: translateY(-1px); }
 .connect-menu-toggle { display: none; }
 @media (max-width: 760px) {
   .connect-nav { width: calc(100% - 24px); padding: 9px 10px 9px 15px; top: 10px; gap: 8px; }

@@ -110,7 +110,7 @@ export default function PlanEditorPage({ id }: { id?: string }) {
     <PlanShell active={id ? 'mine' : 'create'}>
       <section className="plan-editor">
         <a href="/my-plans" className="plan-text-link">My plans</a>
-        <header className="plan-editor-heading"><h1>{plan ? 'Manage plan' : 'Make a plan.'}</h1>{plan && <span className="plan-status">{statuses[plan.status]}</span>}</header>
+        <header className="plan-editor-heading"><h1>{plan ? 'Manage plan' : 'Make a plan.'}</h1>{plan && <span className="plan-status" data-status={plan.status}>{statuses[plan.status]}</span>}</header>
         {!ready ? <p role="status">{message || 'Loading plan…'}</p> : (
           <>
             {plan?.interestedCount ? <p className="plan-message">Plan details are locked once participants commit.</p> : null}

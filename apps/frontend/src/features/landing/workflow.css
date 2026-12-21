@@ -86,8 +86,8 @@
 .workflow-payment-details dt { color: #7b858d; }
 .workflow-payment-details dd { font-weight: 650; white-space: nowrap; margin: 0; }
 .workflow-receipt-message { font-size: .84em; text-align: center; font-weight: 550; color: #345b78; margin-top: 1em; padding-top: 1em; border-top: 1px solid #dce2e6; }
-.workflow-action { display: inline-flex; margin-top: 42px; padding: 16px 28px; background: #20384c; color: white; border-radius: 999px; font-size: 1rem; font-weight: 650; box-shadow: 0 8px 20px #20384c22; transition: background .2s, transform .2s; }
-.workflow-action:hover { background: #345b78; transform: translateY(-2px); }
+.workflow-action { display: inline-flex; margin-top: 42px; padding: 12px 22px; background: #e0e0e0; color: var(--control-ink); border: 1px solid #bdbdbd; border-radius: var(--control-radius); font-size: 1rem; font-weight: 650; transition: background .2s, transform .2s; }
+.workflow-action:hover { background: var(--control-active); transform: translateY(-1px); }
 @media (max-width: 900px) and (min-width: 751px) {
   .workflow-scene { min-height: 340px; }
   .workflow-phone { width: 86%; }

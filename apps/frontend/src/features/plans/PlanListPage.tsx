@@ -57,7 +57,9 @@ export default function PlanListPage({ scope = 'public' }: { scope?: 'public' | 
       </header>
       <section className="plan-list-section" aria-label={mine ? 'Your plans' : committed ? 'Your commitments' : 'Discover plans'}>
         <form className="plan-filters" onSubmit={searchPlans}>
-          <input aria-label="Search plans" placeholder="Search plans" value={search} onChange={event => setSearch(event.target.value)} />
+          <div className="plan-search-field">
+            <input aria-label="Search plans" placeholder="Search plans" value={search} onChange={event => setSearch(event.target.value)} />
+          </div>
           <select aria-label="Category" value={category} onChange={event => setCategory(event.target.value)}>
             <option value="">All categories</option>
             {Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -79,7 +81,7 @@ export default function PlanListPage({ scope = 'public' }: { scope?: 'public' | 
                 <a className="plan-card" key={plan.id} href={mine ? `/plans/${plan.id}/edit` : `/plans/${plan.id}`}>
                   <div className="plan-card-cover">{plan.coverUrl && <img src={plan.coverUrl + '?v=' + encodeURIComponent(plan.updatedAt)} alt="" />}</div>
                   <div className="plan-card-content">
-                    <span className="plan-status">{statuses[plan.status]}</span>
+                    <span className="plan-status" data-status={plan.status}>{statuses[plan.status]}</span>
                     <h2>{plan.title}</h2>
                     <p>{plan.location} · {formatDate(plan.startsAt)}</p>
                     <div className="plan-card-footer"><strong>{formatPrice(plan.priceRupiah)}</strong><span><b>{plan.interestedCount}/{plan.participantTarget}</b> interested</span></div>

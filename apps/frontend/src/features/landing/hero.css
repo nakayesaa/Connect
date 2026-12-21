@@ -85,22 +85,21 @@
   display: inline-flex;
   align-items: center;
   gap: 24px;
-  padding: 19px 38px;
-  border-radius: 999px;
+  padding: 14px 27px;
+  border-radius: var(--control-radius);
   font-size: 1rem;
   font-weight: 600;
-  color: white;
-  background: #20384c;
-  border: 1px solid #1a3041;
-  box-shadow: 0 12px 30px #20384c33, inset 0 1px #ffffff40;
+  color: var(--control-ink);
+  background: #e0e0e0;
+  border: 1px solid #bdbdbd;
   transition: transform .2s ease, background .2s ease;
   text-decoration: none;
 }
 
 
-.connect-hero-primary:hover { transform: translateY(-3px); background: #345b78; }
+.connect-hero-primary:hover { transform: translateY(-1px); background: var(--control-active); }
 .connect-hero-secondary { font-size: .95rem; margin-top: 21px; color: #435767; text-decoration: none; font-weight: 550; }
-.connect-hero-primary:focus-visible, .connect-hero-secondary:focus-visible { outline: 3px solid #6388a6; outline-offset: 5px; }
+.connect-hero-primary:focus-visible, .connect-hero-secondary:focus-visible { outline: 2px solid #888; outline-offset: 5px; }
 
 .connect-hero-artwork { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .connect-hero-poster {

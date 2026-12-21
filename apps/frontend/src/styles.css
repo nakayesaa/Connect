@@ -3,6 +3,12 @@
 
 :root {
   font-family: 'Instrument Sans', system-ui, sans-serif;
+  --control-fill: #eeeeee;
+  --control-hover: #e0e0e0;
+  --control-active: #d6d6d6;
+  --control-border: #c9c9c9;
+  --control-ink: #262626;
+  --control-radius: 12px;
   --font-display: 'Instrument Sans', system-ui, sans-serif;
   color: #171715;
   background: #fcfbf8;

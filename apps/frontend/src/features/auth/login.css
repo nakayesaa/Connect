@@ -75,19 +75,18 @@
   display: block;
   width: 100%;
   min-width: 0;
-  height: 56px;
-  padding: 0 23px;
-  border: 0;
-  border-radius: 999px;
-  color: #20384c;
-  background: linear-gradient(160deg, #fff, #f5f8fa);
-  box-shadow: 0 8px 20px #20384c13, 0 2px 5px #20384c0b, inset 0 1px 2px #fff;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  color: var(--control-ink);
+  background: var(--control-fill);
   outline: none;
   font-size: 16px;
   transition: border-color .2s, box-shadow .2s;
 }
-.login-field input::placeholder { color: #687b8b; }
-.login-field input:focus { box-shadow: 0 0 0 3px #6388a638, 0 8px 20px #20384c13; }
+.login-field input::placeholder { color: #777; }
+.login-field input:focus { background: #fff; border-color: #888; outline: 2px solid #b9b9b9; outline-offset: 2px; }
 .login-password-field { position: relative; }
 .login-password-field input { padding-right: 58px; }
 .login-password-toggle {
@@ -95,36 +94,36 @@
   place-items: center;
   position: absolute;
   top: 50%;
-  right: 10px;
+  right: 7px;
   transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  color: #566f83;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: #666;
   cursor: pointer;
 }
-.login-password-toggle:hover { background: #dce7ef; }
+.login-password-toggle:hover { background: var(--control-hover); }
 .login-submit {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 57px;
+  min-height: 46px;
   margin-top: 14px;
-  border: 0;
-  border-radius: 999px;
-  background: #282828;
-  color: white;
-  box-shadow: 0 8px 20px #0000001a;
+  border: 1px solid #bdbdbd;
+  border-radius: var(--control-radius);
+  background: #e0e0e0;
+  color: var(--control-ink);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: background .2s, transform .2s;
 }
-.login-submit:hover { background: #414141; transform: translateY(-2px); }
+.login-submit:hover:not(:disabled) { background: var(--control-active); border-color: #a9a9a9; }
+.login-submit:active:not(:disabled) { transform: translateY(1px); }
 .login-message { margin: -8px 0 0; color: #435767; font-size: 14px; line-height: 1.5; text-align: center; }
 .login-guest { display: inline-block; margin-top: 27px; color: #435767; font-size: 14px; font-weight: 500; text-decoration: none; }
-.connect-login a:focus-visible, .connect-login button:focus-visible { outline-color: #6388a6; }
+.connect-login a:focus-visible, .connect-login button:focus-visible { outline-color: #777; }
 
 @media (max-width: 600px) {
   .connect-login { padding: 100px 24px 50px; }

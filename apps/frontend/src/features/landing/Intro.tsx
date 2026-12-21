@@ -3,11 +3,11 @@ import { useSectionVisibility } from './useSectionVisibility';
 import './intro.css';
 
 const ideas = [
-  { label: 'Sports clubs', description: 'Book a court when you have a full team.', image: 'sports.webp' },
-  { label: 'Campus life', description: 'Get your classmates together for a shared order or activity.', image: 'campus.webp' },
-  { label: 'Group experiences', description: 'Turn a group chat idea into a plan everyone can commit to.', image: 'group.webp' },
-  { label: 'Creative workshops', description: 'Fill the seats before booking your next workshop.', image: 'workshops.webp' },
-  { label: 'Weekend trips', description: 'Find enough friends to make the trip happen.', image: 'trips.webp' },
+  { label: 'Sports clubs', description: 'Book a court when you have a full team.', art: 'sports' },
+  { label: 'Campus life', description: 'Get your classmates together for a shared order or activity.', art: 'campus' },
+  { label: 'Group experiences', description: 'Turn a group chat idea into a plan everyone can commit to.', art: 'group' },
+  { label: 'Creative workshops', description: 'Fill the seats before booking your next workshop.', art: 'workshops' },
+  { label: 'Weekend trips', description: 'Find enough friends to make the trip happen.', art: 'trips' },
 ];
 
 export default function Intro() {
@@ -77,7 +77,9 @@ export default function Intro() {
                 style={{ '--idea-offset': offset } as React.CSSProperties}
                 onClick={() => setSelectedIdea(index)}
               >
-                <img src={`/images/landing/discovery/${idea.image}`} alt="" width="512" height="512" loading="lazy" />
+                <div className={`connect-idea-art connect-idea-art--${idea.art}`} aria-hidden="true">
+                  <i /><i /><i /><i />
+                </div>
                 <div className="connect-intro-idea-copy">
                   <span>{idea.label}</span>
                   {index === selectedIdea && <p>{idea.description}</p>}

@@ -5,14 +5,17 @@ import { CommitmentRepository } from '../repositories/commitment.repository';
 
 @Injectable()
 export class CommitmentService {
+  // Injects the repository that handles commitment persistence.
   constructor(private readonly repository: CommitmentRepository) {}
 
+  // Loads a published plan with membership data for the current user.
   private async publicPlan(planId: string, userId: string, transaction?: Prisma.TransactionClient) {
     const plan = await this.repository.findPlan(planId, userId, transaction);
     if (!plan || !plan.organizerId || plan.status === 'DRAFT') throw new NotFoundException('Plan not found');
     return plan;
   }
 
+  // Builds the membership, interested count, target, and plan status response.
   private summary(plan: NonNullable<Awaited<ReturnType<CommitmentRepository['findPlan']>>>) {
     return {
       joined: plan.commitments.length > 0,
@@ -22,10 +25,12 @@ export class CommitmentService {
     };
   }
 
+  // Returns the current participant commitment summary.
   async status(planId: string, userId: string) {
     return this.summary(await this.publicPlan(planId, userId));
   }
 
+  // Atomically joins a participant and opens payment when the target is reached.
   async join(planId: string, userId: string) {
     return this.repository.withPlanLock(planId, async transaction => {
       const plan = await this.publicPlan(planId, userId, transaction);
@@ -44,6 +49,7 @@ export class CommitmentService {
     });
   }
 
+  // Atomically removes a commitment while the plan is still accepting interest.
   async withdraw(planId: string, userId: string) {
     return this.repository.withPlanLock(planId, async transaction => {
       const plan = await this.publicPlan(planId, userId, transaction);
@@ -57,6 +63,7 @@ export class CommitmentService {
     });
   }
 
+  // Validates organizer ownership before returning paginated participant details.
   async participants(planId: string, userId: string, page: number) {
     if (!Number.isInteger(page) || page < 1 || page > 100000) throw new BadRequestException('Invalid page');
     const plan = await this.repository.findPlan(planId, userId);

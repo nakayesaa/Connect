@@ -8,12 +8,15 @@ import { PrismaService } from '../database/prisma.service';
 export class MailService {
   private readonly logger = new Logger(MailService.name);
 
+  // Injects SMTP configuration and Prisma for persistent email quota enforcement.
   constructor(private readonly config: ConfigService, private readonly prisma: PrismaService) {}
 
+  // Sends the six-digit authentication code through the configured email service.
   async sendLoginCode(email: string, code: string) {
     return this.send(email, 'Your Connect verification code', `Your Connect verification code is ${code}. It expires in 5 minutes and can only be used once. If you did not request this code, you can ignore this email.`);
   }
 
+  // Builds a plan notification message from its lifecycle event.
   async sendPlanUpdate(email: string, planId: string, title: string, kind: PlanNotificationKind, notificationId?: string) {
     const messages: Record<PlanNotificationKind, [string, string]> = {
       PAYMENT_OPEN: ['Payment is open', 'The participant target has been reached. Check the plan for its payment status.'],
@@ -28,6 +31,7 @@ export class MailService {
     return this.send(email, `${subject}: ${title}`, `${title}\n\n${text}\n\n${origin}/plans/${planId}`, notificationId);
   }
 
+  // Reserves quota and delivers one email through authenticated TLS SMTP.
   private async send(email: string, subject: string, text: string, notificationId?: string) {
     const host = this.config.get<string>('SMTP_HOST')?.trim();
     const port = Number(this.config.get<string>('SMTP_PORT') || 587);

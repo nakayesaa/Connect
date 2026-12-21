@@ -6,8 +6,10 @@ import { PlanNotificationRepository } from './plan-notification.repository';
 export class PlanNotificationService {
   private readonly logger = new Logger(PlanNotificationService.name);
 
+  // Injects the persistent notification queue and email transport service.
   constructor(private readonly repository: PlanNotificationRepository, private readonly mail: MailService) {}
 
+  // Claims pending notifications, sends them, and reschedules failed deliveries.
   async deliver() {
     for (const notice of await this.repository.pending()) {
       if (!await this.repository.claim(notice.id)) continue;

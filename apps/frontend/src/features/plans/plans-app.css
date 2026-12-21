@@ -59,7 +59,7 @@
   transition: background .15s, border-color .15s;
 }
 .plan-nav-link:hover { background: #f5f8fa; border-color: #d5e0e8; }
-.plan-nav-link[aria-current="page"] { color: #20384c; background: #f1f6f9; border-color: #9db3c3; }
+.plan-nav-link[aria-current="page"] { color: #fff; background: #292929; border-color: #292929; }
 .plan-nav-link[aria-current="page"] .plan-nav-label { font-weight: 650; }
 .plan-nav-icon {
   position: relative;

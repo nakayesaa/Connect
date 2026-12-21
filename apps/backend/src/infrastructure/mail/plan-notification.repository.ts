@@ -41,6 +41,10 @@ export class PlanNotificationRepository {
     return result.count === 1;
   }
 
+  retryLater(id: string) {
+    return this.prisma.planNotification.update({ where: { id }, data: { availableAt: new Date(Date.now() + 60 * 60 * 1000) } });
+  }
+
   sent(id: string) {
     return this.prisma.planNotification.update({ where: { id }, data: { sentAt: new Date() } });
   }

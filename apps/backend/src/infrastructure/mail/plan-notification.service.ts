@@ -12,9 +12,10 @@ export class PlanNotificationService {
     for (const notice of await this.repository.pending()) {
       if (!await this.repository.claim(notice.id)) continue;
       try {
-        await this.mail.sendPlanUpdate(notice.user.email, notice.planId, notice.plan.title, notice.kind);
+        await this.mail.sendPlanUpdate(notice.user.email, notice.planId, notice.plan.title, notice.kind, notice.id);
         await this.repository.sent(notice.id);
       } catch {
+        await this.repository.retryLater(notice.id);
         this.logger.warn(`Plan notification ${notice.id} could not be sent; will retry`);
       }
     }

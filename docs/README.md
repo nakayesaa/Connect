@@ -10,7 +10,7 @@ The hero takes inspiration from [Luma](https://luma.com/), with a large centered
 
 ## Tech stack
 
-The project uses TypeScript in an npm workspace. The frontend uses React, Vite, and Tailwind CSS. The backend uses NestJS for the REST API, PostgreSQL with Prisma ORM 7 and the PostgreSQL driver adapter for persistence, JWT access and refresh tokens for authentication, and local storage for uploads. Midtrans Snap Sandbox handles test checkout, Nodemailer handles email, and Jest with Supertest covers HTTP end-to-end testing.
+The project uses TypeScript in an npm workspace. The frontend uses React, Vite, and Tailwind CSS. The backend uses NestJS for the REST API, PostgreSQL with Prisma ORM 7 and the PostgreSQL driver adapter for persistence, JWT access and refresh tokens for authentication, and local storage for uploads. Midtrans Snap Sandbox handles test checkout, Resend handles email, and Jest with Supertest covers HTTP end-to-end testing.
 
 ## Architecture
 
@@ -31,10 +31,7 @@ To run authentication E2E tests, create a separate PostgreSQL test database, app
 
 ### Email verification
 
-Configure SMTP_HOST, SMTP_PORT, SMTP_FROM and, when required by the provider, SMTP_USER and SMTP_PASSWORD in the backend environment. Production SMTP requires TLS. For local development, a mail capture service such as MailDev can run at localhost port 1025 with its inbox at http://localhost:1080. Use SMTP_HOST=127.0.0.1, SMTP_PORT=1025, SMTP_FROM=connect@example.test, and leave SMTP_USER and SMTP_PASSWORD empty for that local setup. The application sends codes through SMTP without exposing them in API responses. If email delivery fails after registration, retry with the login form using the registered email and password.
-
-
-For Gmail SMTP, enable two-step verification on the sender Google account and create an app password at https://myaccount.google.com/apppasswords. Configure the backend environment with SMTP_HOST=smtp.gmail.com, SMTP_PORT=465, SMTP_USER set to the Gmail address, SMTP_PASSWORD set to the app password without spaces, and SMTP_FROM set to the same Gmail address. Restart the backend after changing these settings. Keep the real credentials in the ignored local environment file or deployment secret configuration.
+Configure RESEND_API_KEY with a sending-access key. RESEND_FROM defaults to Connect <onboarding@resend.dev>, which can deliver only to the Resend account owner. Verify a sender domain in Resend and set RESEND_FROM to an address on that domain to deliver OTPs and updates to other users. The application records all outbound attempts in PostgreSQL and caps them at 100 in a rolling 24-hour window and 3,000 in a rolling 31-day window, including failures and retries. Resend also enforces account-level limits. Use the Resend free plan without paid upgrades. The OTP is never exposed in API responses.
 
 ## Plan management
 

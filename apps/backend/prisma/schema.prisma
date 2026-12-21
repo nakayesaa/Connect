@@ -163,3 +163,10 @@ model PlanNotification {
   @@unique([planId, userId, kind])
   @@index([sentAt, availableAt])
 }
+
+model EmailAttempt {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

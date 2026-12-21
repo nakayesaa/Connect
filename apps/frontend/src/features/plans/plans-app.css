@@ -21,10 +21,10 @@
   justify-content: space-between;
   gap: 20px;
   padding: 9px 12px 9px 22px;
-  border: 1px solid #e5e5e5;
+  border: 1.5px solid #92a6b5;
   border-radius: 100px;
   background: #fffffffa;
-  box-shadow: 0 5px 22px #0000000b;
+  box-shadow: 0 3px 0 #e0e7ec, 0 8px 20px #29465e0b;
   backdrop-filter: blur(10px);
 }
 .plan-wordmark {
@@ -58,8 +58,8 @@
   text-decoration: none;
   transition: background .15s, border-color .15s;
 }
-.plan-nav-link:hover { background: #f7f7f7; }
-.plan-nav-link[aria-current="page"] { color: #202124; background: #f0f0f0; border-color: #e0e0e0; }
+.plan-nav-link:hover { background: #f5f8fa; border-color: #d5e0e8; }
+.plan-nav-link[aria-current="page"] { color: #20384c; background: #f1f6f9; border-color: #9db3c3; }
 .plan-nav-link[aria-current="page"] .plan-nav-label { font-weight: 650; }
 .plan-nav-icon {
   position: relative;
@@ -93,8 +93,8 @@
   height: 34px;
   color: #20384c;
   border-radius: 50%;
-  background: #f1f1f1;
-  border: 1px solid #e2e2e2;
+  background: #f1f6f9;
+  border: 1px solid #b8cbd7;
   font-size: 14px;
   font-weight: 650;
   flex-shrink: 0;
@@ -108,15 +108,15 @@
   padding: 9px 14px;
   font-size: 13px;
   font-weight: 600;
-  border-radius: 12px;
-  background: var(--control-fill);
-  border: 1px solid var(--control-border);
-  color: var(--control-ink);
+  border-radius: 100px;
+  background: #fff;
+  border: 1px solid #aebdc8;
+  color: #20384c;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
 }
-.plan-account-guest:hover, .plan-topbar-logout:hover:not(:disabled) { background: var(--control-hover); }
+.plan-account-guest:hover, .plan-topbar-logout:hover:not(:disabled) { background: #f1f6f9; border-color: #92a6b5; }
 .plan-topbar-logout:disabled { opacity: .6; cursor: default; }
 .plan-logout-message { position: absolute; right: 0; top: calc(100% + 10px); width: 220px; padding: 10px 12px; background: #fff; border: 1px solid #ead9d7; border-radius: 10px; font-size: 12px; color: #9b4545; box-shadow: 0 3px 12px #0000000a; }
 .plan-main { width: min(var(--workspace-width), calc(100% - 64px)); min-width: 0; margin: 0 auto; padding-top: 38px; }

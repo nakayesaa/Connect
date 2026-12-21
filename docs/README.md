@@ -10,7 +10,7 @@ The hero takes inspiration from [Luma](https://luma.com/), with a large centered
 
 ## Tech stack
 
-The project uses TypeScript in an npm workspace. The frontend uses React, Vite, and Tailwind CSS. The backend uses NestJS for the REST API, PostgreSQL with Prisma ORM 7 and the PostgreSQL driver adapter for persistence, JWT access and refresh tokens for authentication, and local storage for uploads. Midtrans Snap Sandbox handles test checkout, Resend handles email, and Jest with Supertest covers HTTP end-to-end testing.
+The project uses TypeScript in an npm workspace. The frontend uses React, Vite, and Tailwind CSS. The backend uses NestJS for the REST API, PostgreSQL with Prisma ORM 7 and the PostgreSQL driver adapter for persistence, JWT access and refresh tokens for authentication, and local storage for uploads. Midtrans Snap Sandbox handles test checkout, Brevo SMTP handles email, and Jest with Supertest covers HTTP end-to-end testing.
 
 ## Architecture
 
@@ -31,7 +31,7 @@ To run authentication E2E tests, create a separate PostgreSQL test database, app
 
 ### Email verification
 
-Configure RESEND_API_KEY with a sending-access key. RESEND_FROM defaults to Connect <onboarding@resend.dev>, which can deliver only to the Resend account owner. Verify a sender domain in Resend and set RESEND_FROM to an address on that domain to deliver OTPs and updates to other users. The application records all outbound attempts in PostgreSQL and caps them at 100 in a rolling 24-hour window and 3,000 in a rolling 31-day window, including failures and retries. Resend also enforces account-level limits. Use the Resend free plan without paid upgrades. The OTP is never exposed in API responses.
+Configure SMTP_HOST=smtp-relay.brevo.com, SMTP_PORT=587, SMTP_USER with the SMTP login from Brevo, SMTP_PASSWORD with the generated SMTP key, and SMTP_FROM with the sender email verified in Brevo. Connect uses TLS for SMTP delivery. Brevo may replace a free email sender domain with its own authenticated sending domain for delivery. A private sender domain can be authenticated separately to preserve the branded sender address. The application records all outbound attempts in PostgreSQL and maintains a conservative cap of 100 attempts in a rolling 24-hour window and 3,000 in a rolling 31-day window, including failures and retries. Brevo's free plan permits up to 300 sends per day. The OTP is never exposed in API responses. See [Brevo SMTP setup](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP) for credentials and sender setup.
 
 ## Plan management
 

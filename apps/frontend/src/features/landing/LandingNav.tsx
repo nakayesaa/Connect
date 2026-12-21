@@ -42,7 +42,7 @@ export default function LandingNav({ signedIn }: { signedIn: boolean }) {
         <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
       </button>
       <nav id="connect-nav-links" className={`connect-nav-links ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-        {[...links, { label: signedIn ? "Account" : "Log in", href: signedIn ? "/account" : "/login" }].map((link) => (
+        {[...links, ...(signedIn ? [] : [{ label: "Log in", href: "/login" }])].map((link) => (
           <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>
         ))}
       </nav>

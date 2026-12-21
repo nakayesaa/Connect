@@ -47,10 +47,16 @@ export function PlanShell({ children, active = 'explore' }: { children: ReactNod
           ))}
         </nav>
         <div className="plan-sidebar-profile">
-        <a className="plan-sidebar-account" href={user ? '/account' : login} aria-label={user ? `Account: ${user.name}` : 'Log in'}>
-          {user ? <span className="plan-account-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span> : <span className="plan-account-guest">Log in</span>}
-          {user && <span className="plan-nav-tooltip" aria-hidden="true">{user.name}</span>}
-        </a>
+        {user ? (
+          <div className="plan-sidebar-account">
+            <span className="plan-account-avatar" role="img" aria-label={user.name}>{user.name.trim().charAt(0).toUpperCase()}</span>
+            <span className="plan-nav-tooltip" aria-hidden="true">{user.name}</span>
+          </div>
+        ) : (
+          <a className="plan-sidebar-account" href={login} aria-label="Log in">
+            <span className="plan-account-guest">Log in</span>
+          </a>
+        )}
         {user && <button className="plan-sidebar-logout" onClick={logout} disabled={loggingOut}>{loggingOut ? 'Logging out…' : 'Log out'}</button>}
         {logoutMessage && <p className="plan-logout-message" role="alert">{logoutMessage}</p>}
         </div>

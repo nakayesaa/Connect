@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 
+// Configures the API prefix, credentialed CORS, and global DTO validation.
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api');
   app.enableCors({

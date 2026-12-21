@@ -2,6 +2,7 @@ export type User = { id: string; name: string; email: string; role: 'USER' | 'AD
 
 export type LoginChallenge = { challengeId: string; expiresIn: number };
 
+// Sends an authentication request to NestJS with same-origin session cookies.
 async function request<T>(path: string, body?: object): Promise<T> {
   const response = await fetch('/api/auth/' + path, {
     method: body === undefined ? 'GET' : 'POST',
@@ -18,10 +19,15 @@ async function request<T>(path: string, body?: object): Promise<T> {
 let sessionRequest: Promise<User | null> | undefined;
 
 export const authApi = {
+  // Starts the backend OTP login challenge using email and password.
   login: (email: string, password: string) => request<LoginChallenge>('login', { email, password }),
+  // Creates a new backend account and requests its verification code.
   register: (name: string, email: string, password: string) => request<LoginChallenge>('register', { name, email, password }),
+  // Submits the challenge ID and OTP to establish a browser session.
   verify: (challengeId: string, code: string) => request<User>('verify', { challengeId, code }),
+  // Calls the backend endpoint that revokes the current session.
   logout: () => request<void>('logout', {}),
+  // Loads the current user and attempts a token refresh if authentication expired.
   session() {
     sessionRequest ??= request<User>('me')
       .catch(() => request<User>('refresh', {}))

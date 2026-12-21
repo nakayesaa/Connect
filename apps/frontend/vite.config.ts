@@ -10,6 +10,7 @@ export default defineConfig({
     watch: {
       usePolling: true,
     },
+    // Forwards local frontend API calls to the NestJS backend on port 3000.
     proxy: {
       '/api': 'http://localhost:3000',
     },

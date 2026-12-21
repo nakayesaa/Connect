@@ -4,16 +4,20 @@ import { PrismaService } from '../../../infrastructure/database/prisma.service';
 
 @Injectable()
 export class AuthRepository {
+  // Injects Prisma to access authentication records in PostgreSQL.
   constructor(private readonly prisma: PrismaService) {}
 
+  // Looks up a registered user by unique email address.
   findUser(email: string) {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
+  // Persists a new user with the hashed password.
   createUser(name: string, email: string, passwordHash: string) {
     return this.prisma.user.create({ data: { name, email, passwordHash } });
   }
 
+  // Creates or replaces an OTP challenge only after the cooldown has passed.
   async issueChallenge(userId: string, id: string, codeHash: string, expiresAt: Date, cooldownBefore: Date) {
     const updated = await this.prisma.loginChallenge.updateMany({
       where: { userId, createdAt: { lte: cooldownBefore } },
@@ -29,14 +33,17 @@ export class AuthRepository {
     }
   }
 
+  // Loads an OTP challenge with the associated user.
   findChallenge(id: string) {
     return this.prisma.loginChallenge.findUnique({ where: { id }, include: { user: true } });
   }
 
+  // Deletes the challenge when email delivery fails.
   removeChallenge(id: string) {
     return this.prisma.loginChallenge.deleteMany({ where: { id } });
   }
 
+  // Increments the invalid OTP attempt count for an active challenge.
   recordFailedAttempt(id: string, maxAttempts: number) {
     return this.prisma.loginChallenge.updateMany({
       where: { id, attempts: { lt: maxAttempts }, consumedAt: null, expiresAt: { gt: new Date() } },
@@ -44,6 +51,7 @@ export class AuthRepository {
     });
   }
 
+  // Consumes the OTP and inserts its session in one database transaction.
   consumeChallengeAndCreateSession(challengeId: string, codeHash: string, maxAttempts: number, session: { id: string; userId: string; refreshHash: string; expiresAt: Date }) {
     return this.prisma.$transaction(async (transaction) => {
       const consumed = await transaction.loginChallenge.updateMany({
@@ -56,10 +64,12 @@ export class AuthRepository {
     });
   }
 
+  // Loads a persisted JWT session with its user.
   findSession(id: string) {
     return this.prisma.authSession.findUnique({ where: { id }, include: { user: true } });
   }
 
+  // Replaces the stored refresh-token hash only if the previous token is still valid.
   rotateSession(id: string, refreshHash: string, nextHash: string, expiresAt: Date) {
     return this.prisma.authSession.updateMany({
       where: { id, refreshHash, expiresAt: { gt: new Date() } },
@@ -67,6 +77,7 @@ export class AuthRepository {
     });
   }
 
+  // Deletes the session so its tokens can no longer authenticate.
   revokeSession(id: string) {
     return this.prisma.authSession.deleteMany({ where: { id } });
   }

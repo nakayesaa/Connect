@@ -17,6 +17,7 @@ type Claims = { sub: string; sid: string; type: 'access' | 'refresh'; jti: strin
 
 @Injectable()
 export class AuthService {
+  // Injects the database repository, JWT service, configuration, and email service.
   constructor(
     private readonly repository: AuthRepository,
     private readonly jwt: JwtService,
@@ -24,25 +25,31 @@ export class AuthService {
     private readonly mail: MailService,
   ) {}
 
+  // Returns user information that is safe to expose to the frontend.
   private publicUser(user: User) {
     return { id: user.id, name: user.name, email: user.email, role: user.role };
   }
 
+  // Hashes a refresh token before persisting it in the session table.
   private hash(token: string) {
     return createHash('sha256').update(token).digest('hex');
   }
 
+  // Selects the signing secret for an access or refresh token.
   private secret(type: Claims['type']) {
     return this.config.getOrThrow<string>(type === 'access' ? 'JWT_ACCESS_SECRET' : 'JWT_REFRESH_SECRET');
   }
 
+  // Creates a short-lived access token and a longer-lived refresh token.
   private async tokens(user: User, sid: string) {
+    // Signs a JWT with its token type, session ID, and expiration.
     const sign = (type: Claims['type'], expiresIn: number) =>
       this.jwt.signAsync({ sub: user.id, sid, type, jti: randomUUID() }, { secret: this.secret(type), expiresIn });
     const [access, refresh] = await Promise.all([sign('access', ACCESS_SECONDS), sign('refresh', REFRESH_SECONDS)]);
     return { access, refresh, user: this.publicUser(user) };
   }
 
+  // Verifies the JWT signature, token type, and required claims.
   private async claims(token: string | undefined, type: Claims['type']): Promise<Claims> {
     if (!token) throw new UnauthorizedException();
     try {
@@ -54,10 +61,12 @@ export class AuthService {
     }
   }
 
+  // Protects the OTP using an HMAC tied to its challenge ID.
   private codeHash(id: string, code: string) {
     return createHmac('sha256', this.secret('refresh')).update(`${id}:${code}`).digest('hex');
   }
 
+  // Generates and emails a six-digit OTP while enforcing resend cooldown.
   private async startChallenge(user: User) {
     const challengeId = randomUUID();
     const code = randomInt(0, 1000000).toString().padStart(6, '0');
@@ -76,6 +85,7 @@ export class AuthService {
     return { challengeId, expiresIn: CODE_SECONDS };
   }
 
+  // Checks the OTP and atomically consumes it while creating a session.
   async verifyCode(dto: VerifyCodeDto) {
     const challenge = await this.repository.findChallenge(dto.challengeId);
     if (!challenge || challenge.consumedAt || challenge.expiresAt <= new Date() || challenge.attempts >= MAX_CODE_ATTEMPTS) {
@@ -95,6 +105,7 @@ export class AuthService {
     return tokens;
   }
 
+  // Hashes the password, creates a unique user, and starts OTP verification.
   async register(dto: RegisterDto) {
     if (Buffer.byteLength(dto.password) > 72) throw new BadRequestException('Password is too long');
     const passwordHash = await bcrypt.hash(dto.password, 12);
@@ -109,6 +120,7 @@ export class AuthService {
     }
   }
 
+  // Validates the email and bcrypt password hash before requesting an OTP.
   async login(dto: LoginDto) {
     const user = await this.repository.findUser(dto.email);
     if (!user || Buffer.byteLength(dto.password) > 72 || !await bcrypt.compare(dto.password, user.passwordHash)) {
@@ -117,6 +129,7 @@ export class AuthService {
     return this.startChallenge(user);
   }
 
+  // Validates the refresh token and rotates it to prevent token reuse.
   async refresh(token: string | undefined) {
     const claims = await this.claims(token, 'refresh');
     const session = await this.repository.findSession(claims.sid);
@@ -127,6 +140,7 @@ export class AuthService {
     return tokens;
   }
 
+  // Validates the access token and checks that its database session is active.
   async authenticate(token: string | undefined) {
     const claims = await this.claims(token, 'access');
     const session = await this.repository.findSession(claims.sid);
@@ -134,6 +148,7 @@ export class AuthService {
     return this.publicUser(session.user);
   }
 
+  // Revokes the persisted session associated with the refresh token.
   async logout(token: string | undefined) {
     if (!token) return;
     const claims = await this.claims(token, 'refresh').catch(() => undefined);

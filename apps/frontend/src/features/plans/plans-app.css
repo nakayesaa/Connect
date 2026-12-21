@@ -269,16 +269,18 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: 7px;
+  border-radius: 6px;
+  border: 1px solid #e4e4e4;
   color: #555;
-  background: #f0f0f0;
+  background: #f7f7f7;
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1.4;
 }
-.plan-status[data-status="OPEN_INTEREST"], .plan-status[data-status="CONFIRMED"] { color: #27663d; background: #e6f2e8; }
-.plan-status[data-status="PAYMENT_OPEN"] { color: #846025; background: #f8efdc; }
-.plan-status[data-status="CANCELLED"] { color: #9a403b; background: #f8e8e6; }
+.plan-status[data-status="OPEN_INTEREST"] { color: #484848; background: #f7f7f7; }
+.plan-status[data-status="CONFIRMED"] { color: #375b45; border-color: #d9e5dc; background: #f2f6f2; }
+.plan-status[data-status="PAYMENT_OPEN"] { color: #806b45; border-color: #e9e1d3; background: #faf7f1; }
+.plan-status[data-status="CANCELLED"] { color: #854c48; border-color: #ead9d7; background: #faf4f3; }
 .plan-card h2 { margin: 8px 0; font-size: 23px; letter-spacing: -.035em; font-weight: 650; line-height: 1.15; overflow-wrap: anywhere; }
 .plan-card p { color: var(--plan-muted); margin: 0; font-size: 14px; }
 .plan-card-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; margin-top: auto; padding-top: 22px; font-size: 14px; }

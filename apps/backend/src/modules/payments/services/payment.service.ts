@@ -9,20 +9,24 @@ import { MidtransService, MidtransStatus } from './midtrans.service';
 export class PaymentService {
   private readonly logger = new Logger(PaymentService.name);
 
+  // Injects payment persistence and the Midtrans gateway client.
   constructor(private readonly repository: PaymentRepository, private readonly midtrans: MidtransService) {}
 
+  // Loads a published plan and rejects nonexistent or draft plans.
   private async plan(planId: string, transaction?: Prisma.TransactionClient) {
     const plan = await this.repository.plan(planId, transaction);
     if (!plan || !plan.organizerId || plan.status === 'DRAFT') throw new NotFoundException('Plan not found');
     return plan;
   }
 
+  // Checks that the user is committed to the plan before accessing payment.
   private async member(planId: string, userId: string, transaction?: Prisma.TransactionClient) {
     const member = await this.repository.member(planId, userId, transaction);
     if (!member) throw new ForbiddenException('Only committed participants can access payment');
     return member;
   }
 
+  // Selects the payment fields that can be returned to a participant.
   private publicPayment(payment: Payment) {
     return {
       orderId: payment.id, amountRupiah: payment.amountRupiah, status: payment.status,
@@ -30,17 +34,20 @@ export class PaymentService {
     };
   }
 
+  // Returns the plan status, paid participant count, and target.
   async summary(planId: string) {
     const { plan, paidCount } = await this.repository.summary(planId);
     if (!plan || !plan.organizerId || plan.status === 'DRAFT') throw new NotFoundException('Plan not found');
     return { status: effectivePlanStatus(plan), paidCount, participantTarget: plan.participantTarget };
   }
 
+  // Returns payment history only to its committed participant.
   async history(planId: string, userId: string) {
     await this.member(planId, userId);
     return { payments: (await this.repository.history(planId, userId)).map(payment => this.publicPayment(payment)), ...await this.summary(planId) };
   }
 
+  // Validates payment eligibility and safely creates or resumes a gateway checkout.
   async checkout(planId: string, userId: string) {
     await this.member(planId, userId);
     this.midtrans.ensureConfigured();
@@ -78,6 +85,7 @@ export class PaymentService {
     return { ...this.publicPayment(checkout), token: checkout.snapToken, redirectUrl: checkout.redirectUrl, expiresAt: checkout.checkoutExpiresAt };
   }
 
+  // Reconciles the latest participant payment and finalizes an overdue plan.
   async sync(planId: string, userId: string) {
     await this.member(planId, userId);
     const payment = await this.repository.latest(planId, userId);
@@ -86,6 +94,7 @@ export class PaymentService {
     return this.history(planId, userId);
   }
 
+  // Verifies the webhook signature and reconciles the payment with Midtrans.
   async notification(body: unknown) {
     const id = this.midtrans.verifyNotification(body);
     const payment = await this.repository.find(id);
@@ -95,6 +104,7 @@ export class PaymentService {
     return { received: true };
   }
 
+  // Checks gateway order ID, amount, currency, and transaction identity.
   private validateStatus(payment: Payment, response: MidtransStatus) {
     if (response.order_id !== payment.id || !/^\d+(?:\.0+)?$/.test(response.gross_amount) || Number(response.gross_amount) !== payment.amountRupiah || (response.currency && response.currency !== 'IDR')) {
       throw new BadGatewayException('Midtrans payment amount or order does not match');
@@ -104,6 +114,7 @@ export class PaymentService {
     }
   }
 
+  // Converts the Midtrans settlement timestamp into a JavaScript date.
   private settlementTime(response: MidtransStatus) {
     const time = response.settlement_time;
     if (time && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(time)) {
@@ -113,6 +124,7 @@ export class PaymentService {
     return new Date();
   }
 
+  // Atomically applies verified status changes and confirms fully paid plans.
   private async applyStatus(payment: Payment, response: MidtransStatus, observedAt: Date) {
     this.validateStatus(payment, response);
     return this.repository.withPlanLock(payment.planId, async transaction => {
@@ -157,6 +169,7 @@ export class PaymentService {
     });
   }
 
+  // Handles orders absent from Midtrans and expires unusable checkout attempts.
   private async noTransaction(payment: Payment, plan: Plan, observedAt: Date) {
     return this.repository.withPlanLock(plan.id, async transaction => {
       const current = await this.repository.find(payment.id, transaction);
@@ -172,6 +185,7 @@ export class PaymentService {
     });
   }
 
+  // Fetches current gateway status, expires pending orders, and retries required refunds.
   async synchronize(payment: Payment) {
     const plan = await this.plan(payment.planId);
     const observedAt = new Date();
@@ -205,6 +219,7 @@ export class PaymentService {
     return updated;
   }
 
+  // Closes an overdue plan once every pending transaction has been reconciled.
   async finalize(planId: string) {
     return this.repository.withPlanLock(planId, async transaction => {
       const plan = await this.plan(planId, transaction);

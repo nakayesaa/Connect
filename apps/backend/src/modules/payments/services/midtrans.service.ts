@@ -20,16 +20,20 @@ const API_URL = 'https://api.sandbox.midtrans.com/v2';
 export class MidtransService {
   private readonly logger = new Logger(MidtransService.name);
 
+  // Injects the configuration holding Midtrans Sandbox credentials.
   constructor(private readonly config: ConfigService) {}
 
+  // Indicates whether a Midtrans server key is configured.
   get configured() {
     return Boolean(this.config.get<string>('MIDTRANS_SERVER_KEY')?.trim());
   }
 
+  // Rejects payment operations when the gateway is unconfigured.
   ensureConfigured() {
     if (!this.configured) throw new ServiceUnavailableException('Midtrans Sandbox is not configured');
   }
 
+  // Sends an authenticated HTTP request to Midtrans with a timeout.
   private async call(url: string, method: 'GET' | 'POST', body?: object) {
     this.ensureConfigured();
     const key = this.config.getOrThrow<string>('MIDTRANS_SERVER_KEY').trim();
@@ -47,6 +51,7 @@ export class MidtransService {
     }
   }
 
+  // Creates a GoPay Snap checkout token and redirect URL with deadline-based expiry.
   async createCheckout(orderId: string, amount: number, deadline: Date, customer: { name: string; email: string }, planId: string) {
     const now = new Date();
     const minutes = Math.min(7 * 24 * 60, Math.floor((deadline.getTime() - now.getTime()) / 60000));
@@ -68,6 +73,7 @@ export class MidtransService {
     return { token: data.token as string, redirectUrl: data.redirect_url as string, expiresAt: new Date(now.getTime() + minutes * 60000) };
   }
 
+  // Retrieves and validates the current transaction status from Midtrans.
   async status(orderId: string): Promise<MidtransStatus | null> {
     const { response, data } = await this.call(`${API_URL}/${encodeURIComponent(orderId)}/status`, 'GET');
     if (String(data?.status_code) === '404') return null;
@@ -77,11 +83,13 @@ export class MidtransService {
     return data as MidtransStatus;
   }
 
+  // Requests expiry of a pending Midtrans transaction.
   async expire(orderId: string) {
     const { response, data } = await this.call(`${API_URL}/${encodeURIComponent(orderId)}/expire`, 'POST');
     if (!response.ok || String(data?.status_code) !== '200') throw new BadGatewayException('Midtrans could not expire the transaction');
   }
 
+  // Requests a refund using the stable order ID as its refund key.
   async refund(orderId: string, amount: number) {
     const { response, data } = await this.call(`${API_URL}/${encodeURIComponent(orderId)}/refund`, 'POST', {
       refund_key: orderId,
@@ -95,6 +103,7 @@ export class MidtransService {
     }
   }
 
+  // Verifies the webhook SHA-512 signature using the configured secret.
   verifyNotification(body: unknown): string {
     const secret = this.config.get<string>('MIDTRANS_SIGNATURE_SECRET_KEY')?.trim();
     if (!secret) throw new ServiceUnavailableException('Midtrans notification secret is not configured');

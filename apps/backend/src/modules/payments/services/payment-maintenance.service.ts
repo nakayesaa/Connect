@@ -10,6 +10,7 @@ export class PaymentMaintenanceService implements OnModuleInit, OnModuleDestroy 
   private timer?: ReturnType<typeof setInterval>;
   private running = false;
 
+  // Injects payment persistence, reconciliation, gateway, and notification services.
   constructor(
     private readonly repository: PaymentRepository,
     private readonly payments: PaymentService,
@@ -17,6 +18,7 @@ export class PaymentMaintenanceService implements OnModuleInit, OnModuleDestroy 
     private readonly notifications: PlanNotificationService,
   ) {}
 
+  // Starts the 30-second background maintenance timer outside tests.
   onModuleInit() {
     if (process.env.NODE_ENV === 'test') return;
     this.timer = setInterval(() => { void this.run(); }, 30000);
@@ -24,10 +26,12 @@ export class PaymentMaintenanceService implements OnModuleInit, OnModuleDestroy 
     void this.run();
   }
 
+  // Stops the maintenance timer when the application shuts down.
   onModuleDestroy() {
     if (this.timer) clearInterval(this.timer);
   }
 
+  // Reconciles payments, expires plans, and delivers queued notifications without overlapping runs.
   async run() {
     if (this.running) return;
     this.running = true;

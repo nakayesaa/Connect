@@ -1,23 +1,13 @@
 .plan-app {
-  --plan-ink: #20384c;
-  --plan-muted: #607687;
+  --plan-ink: #202124;
+  --plan-muted: #65676b;
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  background: #f3f6f8;
+  background: #fff;
   color: var(--plan-ink);
   display: grid;
   grid-template-columns: 118px minmax(0, 1fr);
-}
-.plan-app::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: clamp(360px, 46vh, 520px);
-  z-index: -1;
-  pointer-events: none;
-  opacity: .10;
-  background: linear-gradient(0deg, #f3f6f8 0%, #f3f6f800 70%), url('../../assets/landing/hero/glass-atmosphere.webp') center / cover no-repeat;
 }
 .plan-sidebar {
   position: sticky;
@@ -30,13 +20,13 @@
   align-items: center;
   padding: 22px 8px 15px;
   border-radius: 17px;
-  background: linear-gradient(155deg, #ffffffd4, #eef3f7bd);
-  box-shadow: 0 12px 30px #20384c12, 0 2px 6px #20384c08, inset 0 1px #ffffffde;
-  backdrop-filter: blur(14px);
+  background: #fff;
+  border: 1px solid #ededed;
+  box-shadow: 0 8px 24px #0000000a;
   z-index: 20;
 }
 .plan-wordmark {
-  color: #566879;
+  color: #35363a;
   font-size: 23px;
   line-height: 1;
   font-weight: 700;
@@ -60,16 +50,16 @@
   width: 84px;
   min-height: 64px;
   border-radius: 13px;
-  color: #496278;
+  color: #494b50;
   text-decoration: none;
   transition: background .18s, box-shadow .18s, transform .18s;
 }
 .plan-nav-link { padding: 5px 0 9px; }
-.plan-nav-link:hover, .plan-sidebar-account:hover { background: #ffffff91; }
+.plan-nav-link:hover, .plan-sidebar-account:hover { background: #f7f7f7; }
 .plan-nav-link[aria-current="page"] {
-  color: #20384c;
-  background: linear-gradient(145deg, #ffffffe6, #e3edf5b0);
-  box-shadow: 0 5px 16px #20384c15, inset 0 1px 1px #fff;
+  color: var(--plan-ink);
+  background: #f4f4f4;
+  box-shadow: 0 2px 8px #00000009;
 }
 .plan-nav-link[aria-current="page"] .plan-nav-label { font-weight: 700; }
 .plan-nav-icon {
@@ -127,7 +117,7 @@
   height: 43px;
   color: #20384c;
   border-radius: 50%;
-  background: linear-gradient(150deg, #fff, #b9cfdf);
+  background: #f1f1f1;
   font-size: 18px;
   font-weight: 650;
   box-shadow: 0 4px 13px #20384c14, inset 0 1px 1px #fff;
@@ -137,7 +127,7 @@
   font-size: 12px;
   font-weight: 650;
   border-radius: 12px;
-  background: #ffffffc4;
+  background: #f5f5f5;
   box-shadow: 0 4px 14px #20384c10;
   color: #20384c;
   white-space: nowrap;
@@ -184,11 +174,11 @@
 .plan-filters input, .plan-filters select, .plan-editor input, .plan-editor select, .plan-editor textarea {
   min-width: 0;
   padding: 15px 20px;
-  background: linear-gradient(150deg, #fff, #f8fafb);
-  border: 0;
+  background: #fff;
+  border: 1px solid #e6e6e6;
   border-radius: 12px;
   color: var(--plan-ink);
-  box-shadow: 0 5px 16px #20384c0c, inset 0 1px 1px #fff;
+  box-shadow: 0 2px 8px #00000006;
   font: inherit;
 }
 .plan-filters input { flex: 1 1 230px; border-radius: 12px; }
@@ -204,13 +194,13 @@
   overflow: hidden;
   border-radius: 15px;
   background: white;
-  border: 1px solid #dbe5eb;
-  box-shadow: 0 2px 4px #20384c0b, 0 12px 28px #20384c17, inset 0 1px 0 #fff;
+  border: 1px solid #e7e7e7;
+  box-shadow: 0 2px 4px #00000008, 0 10px 24px #0000000d;
   transition: transform .2s, box-shadow .2s;
 }
-.plan-card:hover { transform: translateY(-4px); box-shadow: 0 16px 35px #20384c1e; }
+.plan-card:hover { transform: translateY(-4px); box-shadow: 0 16px 35px #00000014; }
 .plan-card-cover, .plan-detail-cover {
-  background: #dfe9f0 url('../../assets/landing/hero/glass-atmosphere.webp') center / cover;
+  background: #f3f3f3;
   overflow: hidden;
 }
 .plan-card-cover { aspect-ratio: 1.6; }
@@ -246,7 +236,7 @@
 .plan-editor-form > .plan-primary { margin-top: 26px; }
 .plan-editor-actions, .plan-confirm { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 20px; }
 .plan-confirm { padding: 18px; border-radius: 12px; background: #fff; }
-.plan-message { margin: 20px 0; padding: 14px 18px; border-radius: 16px; background: #e5edf3; color: #29465e; font-size: 14px; }
+.plan-message { margin: 20px 0; padding: 14px 18px; border-radius: 16px; background: #f2f2f2; color: #29465e; font-size: 14px; }
 .plan-detail-cover { height: clamp(220px, 40vw, 410px); border-radius: 18px; margin-bottom: 34px; }
 .plan-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; align-items: start; }
 .plan-detail h1 { margin-top: 10px; font-size: clamp(36px, 5vw, 60px); overflow-wrap: anywhere; }
@@ -273,7 +263,6 @@
 }
 @media (max-width: 760px) {
   .plan-app { grid-template-columns: 1fr; }
-  .plan-app::before { height: 420px; }
   .plan-sidebar {
     top: 0;
     height: auto;
@@ -285,8 +274,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 9px;
-    background: #f5f8fbd9;
-    backdrop-filter: blur(18px);
+    background: #fff;
   }
   .plan-wordmark { font-size: 25px; }
   .plan-sidebar-nav { display: flex; justify-content: space-between; width: 100%; order: 3; gap: 4px; margin: 0; }
@@ -308,8 +296,8 @@
 .commitment-progress { margin-top: 24px; display: grid; gap: 10px; }
 .commitment-progress strong { font-size: 25px; font-weight: 650; }
 .commitment-progress span { font-size: 14px; color: var(--plan-muted); }
-.commitment-progress progress { appearance: none; width: 100%; height: 9px; border: 0; border-radius: 999px; overflow: hidden; background: #e3ebf1; color: #345b78; }
-.commitment-progress progress::-webkit-progress-bar { background: #e3ebf1; border-radius: 999px; }
+.commitment-progress progress { appearance: none; width: 100%; height: 9px; border: 0; border-radius: 999px; overflow: hidden; background: #ededed; color: #345b78; }
+.commitment-progress progress::-webkit-progress-bar { background: #ededed; border-radius: 999px; }
 .commitment-progress progress::-webkit-progress-value { background: #345b78; border-radius: 999px; }
 .commitment-progress progress::-moz-progress-bar { background: #345b78; border-radius: 999px; }
 .commitment-note { color: var(--plan-muted); font-size: 14px; line-height: 1.5; margin-top: 14px; }
@@ -319,11 +307,11 @@
 .plan-participants h2 span { color: var(--plan-muted); font-size: 16px; }
 .plan-participants ul { background: #fff; border-radius: 22px; padding: 8px 20px; }
 .plan-participants li { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 14px 0; font-size: 14px; }
-.plan-participants li + li { border-top: 1px solid #e5edf3; }
+.plan-participants li + li { border-top: 1px solid #f2f2f2; }
 .plan-participants li span { color: var(--plan-muted); }
 @media (prefers-reduced-motion: reduce) { .plan-nav-link, .plan-sidebar-account, .plan-nav-tooltip { transition: none; } }
 
-.plan-payment { padding-top: 28px; border-top: 1px solid #dce5eb; }
+.plan-payment { padding-top: 28px; border-top: 1px solid #e5e5e5; }
 .plan-payment-header, .plan-payment-personal { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 .plan-payment-header h2 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -.035em; }
 .plan-payment-header .commitment-note { margin-top: 6px; }
@@ -332,7 +320,7 @@
 .plan-payment-personal > div > span, .plan-payment-personal p { color: var(--plan-muted); font-size: 14px; }
 .plan-payment-personal strong { display: block; font-weight: 650; font-size: 21px; margin: 4px 0; }
 .plan-payment-history summary { cursor: pointer; color: var(--plan-muted); font-size: 14px; }
-.plan-payment-history li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid #e1e8ed; font-size: 14px; }
+.plan-payment-history li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
 
 .plan-editor .plan-payment { margin-top: 32px; }
 .plan-participants-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }

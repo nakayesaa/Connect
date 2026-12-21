@@ -34,9 +34,9 @@ export function PlanShell({ children, active = 'explore' }: { children: ReactNod
   const login = '/login?next=' + encodeURIComponent(window.location.pathname);
   return (
     <div className="plan-app">
-      <aside className="plan-sidebar">
+      <header className="plan-topbar">
         <a className="plan-wordmark" href="/" aria-label="Connect home">connect<span>.</span></a>
-        <nav className="plan-sidebar-nav" aria-label="Application">
+        <nav className="plan-topbar-nav" aria-label="Application">
           {navigation.map(item => (
             <a key={item.id} className="plan-nav-link" href={item.href} aria-label={item.label} aria-current={active === item.id ? 'page' : undefined}>
               <span className={`plan-nav-icon plan-nav-icon--${item.id}`} aria-hidden="true">
@@ -46,21 +46,21 @@ export function PlanShell({ children, active = 'explore' }: { children: ReactNod
             </a>
           ))}
         </nav>
-        <div className="plan-sidebar-profile">
-        {user ? (
-          <div className="plan-sidebar-account">
-            <span className="plan-account-avatar" role="img" aria-label={user.name}>{user.name.trim().charAt(0).toUpperCase()}</span>
-            <span className="plan-nav-tooltip" aria-hidden="true">{user.name}</span>
-          </div>
-        ) : (
-          <a className="plan-sidebar-account" href={login} aria-label="Log in">
-            <span className="plan-account-guest">Log in</span>
-          </a>
-        )}
-        {user && <button className="plan-sidebar-logout" onClick={logout} disabled={loggingOut}>{loggingOut ? 'Logging out…' : 'Log out'}</button>}
-        {logoutMessage && <p className="plan-logout-message" role="alert">{logoutMessage}</p>}
+        <div className="plan-topbar-profile">
+          {user ? (
+            <>
+              <div className="plan-topbar-account" title={user.name}>
+                <span className="plan-account-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span>
+                <span className="plan-account-name">{user.name}</span>
+              </div>
+              <button className="plan-topbar-logout" onClick={logout} disabled={loggingOut}>{loggingOut ? 'Logging out…' : 'Log out'}</button>
+            </>
+          ) : (
+            <a className="plan-account-guest" href={login}>Log in</a>
+          )}
+          {logoutMessage && <p className="plan-logout-message" role="alert">{logoutMessage}</p>}
         </div>
-      </aside>
+      </header>
       <main className="plan-main">{children}</main>
     </div>
   );

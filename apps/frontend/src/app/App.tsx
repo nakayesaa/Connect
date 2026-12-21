@@ -5,12 +5,14 @@ import PlanListPage from '../features/plans/PlanListPage';
 import PlanDetailPage from '../features/plans/PlanDetailPage';
 import PlanEditorPage from '../features/plans/PlanEditorPage';
 
+// Selects the React page from the current browser URL.
 export function App() {
   const path = window.location.pathname.replace(/\/$/, '');
   useEffect(() => {
     if (path === '/account') window.location.replace('/plans');
   }, [path]);
   if (path === '/account') return null;
+  // Login and registration share the same form component with different modes.
   if (path === '/login') return <LoginPage />;
   if (path === '/register') return <LoginPage registering />;
   if (path === '/plans') return <PlanListPage />;

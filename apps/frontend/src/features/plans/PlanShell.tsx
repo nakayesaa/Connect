@@ -10,15 +10,18 @@ const navigation = [
   { id: 'create', label: 'Create a plan', href: '/plans/new' },
 ] as const;
 
+// Displays the authenticated user and provides logout in the workspace navigation.
 export function PlanShell({ children, active = 'explore' }: { children: ReactNode; active?: 'explore' | 'mine' | 'committed' | 'create' }) {
   const [user, setUser] = useState<User | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutMessage, setLogoutMessage] = useState('');
+  // Loads the current user from the authenticated backend session when the page mounts.
   useEffect(() => {
     let mounted = true;
     authApi.session().then(session => { if (mounted) setUser(session); });
     return () => { mounted = false; };
   }, []);
+  // Requests session revocation and returns the browser to public plan discovery.
   async function logout() {
     setLoggingOut(true);
     setLogoutMessage('');

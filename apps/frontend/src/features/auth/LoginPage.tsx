@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import './login.css';
 import { authApi, type LoginChallenge } from './auth-api';
 
+// Renders registration or login and switches to the OTP form when a challenge is issued.
 export default function LoginPage({ registering = false }: { registering?: boolean }) {
   const next = new URLSearchParams(window.location.search).get('next');
   const destination = next && /^\/(?:my-plans|my-commitments|plans(?:\/(?:new|[0-9a-f-]+(?:\/edit)?))?)$/i.test(next) ? next : '/plans';
@@ -12,21 +13,28 @@ export default function LoginPage({ registering = false }: { registering?: boole
   const [pending, setPending] = useState(false);
   const [challenge, setChallenge] = useState<(LoginChallenge & { email: string }) | null>(null);
 
+  // Reads the submitted form and sends either credentials or an OTP to the backend.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // FormData collects the values of inputs using their name attributes.
     const data = new FormData(event.currentTarget);
     setPending(true);
     setMessage('');
     try {
       if (challenge) {
+        // Sends the backend-issued challenge ID together with the code entered by the user.
         await authApi.verify(challenge.challengeId, String(data.get('code')));
+        // The backend sets HTTP-only session cookies before the browser opens the workspace.
         window.location.assign(destination);
       } else {
+        // Reads the email and password fields from the login form.
         const email = String(data.get('email')).trim();
         const password = String(data.get('password'));
+        // Calls the register or login API with the credentials collected from the form.
         const nextChallenge = registering
           ? await authApi.register(String(data.get('name')), email, password)
           : await authApi.login(email, password);
+        // Stores the returned challenge ID and expiry so the OTP form becomes visible.
         setChallenge({ ...nextChallenge, email });
       }
     } catch (error) {

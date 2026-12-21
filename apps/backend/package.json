@@ -21,6 +21,7 @@
     "bcrypt": "^6",
     "class-transformer": "^0.5",
     "class-validator": "^0.14",
+    "nodemailer": "^10.6.10",
     "reflect-metadata": "^0.2",
     "rxjs": "^7",
     "@prisma/adapter-pg": "^7.10.1",

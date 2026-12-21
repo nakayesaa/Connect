@@ -1,5 +1,6 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { createTransport } from 'nodemailer';
 import type { PlanNotificationKind } from '../../generated/prisma/client';
 import { PrismaService } from '../database/prisma.service';
 
@@ -28,11 +29,16 @@ export class MailService {
   }
 
   private async send(email: string, subject: string, text: string, notificationId?: string) {
-    const key = this.config.get<string>('RESEND_API_KEY')?.trim();
-    const from = this.config.get<string>('RESEND_FROM')?.trim() || 'Connect <onboarding@resend.dev>';
-    if (!key) throw new ServiceUnavailableException('Email service is temporarily unavailable.');
+    const host = this.config.get<string>('SMTP_HOST')?.trim();
+    const port = Number(this.config.get<string>('SMTP_PORT') || 587);
+    const user = this.config.get<string>('SMTP_USER')?.trim();
+    const pass = this.config.get<string>('SMTP_PASSWORD')?.trim();
+    const from = this.config.get<string>('SMTP_FROM')?.trim();
+    if (!host || !user || !pass || !from || !Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new ServiceUnavailableException('Email service is temporarily unavailable.');
+    }
 
-    // Reserve every attempt before contacting Resend, including ambiguous network failures.
+    // Reserve every attempt before contacting SMTP, including ambiguous network failures.
     await this.prisma.$transaction(async transaction => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(832147)`;
       const now = Date.now();
@@ -47,23 +53,32 @@ export class MailService {
       await transaction.emailAttempt.create({ data: {} });
     });
 
+    const transport = createTransport({
+      host,
+      port,
+      secure: port === 465,
+      requireTLS: port !== 465,
+      auth: { user, pass },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+    });
+
     try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + key,
-          'Content-Type': 'application/json',
-          ...(notificationId ? { 'Idempotency-Key': 'plan-notification/' + notificationId } : {}),
-        },
-        body: JSON.stringify({ from, to: [email], subject, text }),
-        signal: AbortSignal.timeout(10000),
+      const result = await transport.sendMail({
+        from: { name: 'Connect', address: from },
+        to: email,
+        subject,
+        text,
+        ...(notificationId ? { headers: { 'X-Connect-Notification-Id': notificationId } } : {}),
       });
-      if (!response.ok) {
-        this.logger.warn(`Resend rejected an email (HTTP ${response.status})`);
-        throw new Error('Email rejected');
-      }
-    } catch {
+      if (result.accepted.length !== 1) throw new Error('SMTP did not accept the recipient');
+    } catch (error) {
+      const code = (error as { responseCode?: unknown })?.responseCode;
+      this.logger.warn(typeof code === 'number' ? `SMTP rejected an email (code ${code})` : 'Failed to deliver an email');
       throw new ServiceUnavailableException('Unable to send email. Please try again.');
+    } finally {
+      transport.close();
     }
   }
 }

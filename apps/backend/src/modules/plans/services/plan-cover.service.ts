@@ -11,11 +11,13 @@ export class PlanCoverService {
   private readonly root = resolve(process.env.UPLOAD_DIR || 'uploads', 'plans');
   private readonly logger = new Logger(PlanCoverService.name);
 
+  // Validates the generated filename before resolving its storage path.
   private filePath(filename: string) {
     if (!/^[a-f0-9-]+\.(jpg|png|webp)$/.test(filename)) throw new NotFoundException('Cover image not found');
     return resolve(this.root, filename);
   }
 
+  // Validates image size, MIME type, and file signature before saving the cover.
   async store(file: CoverFile | undefined) {
     if (!file || !file.buffer.length) throw new BadRequestException('A cover image is required');
     if (file.size > MAX_COVER_BYTES) throw new PayloadTooLargeException('Cover image must be 5 MB or smaller');
@@ -33,6 +35,7 @@ export class PlanCoverService {
     return filename;
   }
 
+  // Reads the stored cover and determines its response MIME type.
   async read(filename: string) {
     try {
       const buffer = await readFile(this.filePath(filename));
@@ -42,6 +45,7 @@ export class PlanCoverService {
     }
   }
 
+  // Removes an obsolete cover file from local storage.
   async remove(filename: string | null) {
     if (!filename) return;
     try {

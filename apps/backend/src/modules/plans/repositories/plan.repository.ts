@@ -9,16 +9,20 @@ const include = { organizer, _count: { select: { commitments: true } } } satisfi
 
 @Injectable()
 export class PlanRepository {
+  // Injects Prisma to access plan records in PostgreSQL.
   constructor(private readonly prisma: PrismaService) {}
 
+  // Inserts a plan with its organizer and commitment count.
   create(data: Prisma.PlanUncheckedCreateInput) {
     return this.prisma.plan.create({ data, include });
   }
 
+  // Retrieves a plan by ID with organizer and commitment information.
   find(id: string) {
     return this.prisma.plan.findUnique({ where: { id }, include });
   }
 
+  // Builds visibility and search filters and retrieves a consistent paginated result.
   async list(query: PlanQueryDto, organizerId?: string, participantId?: string) {
     const now = new Date();
     const visibility: Prisma.PlanWhereInput = organizerId
@@ -52,6 +56,7 @@ export class PlanRepository {
     return { items, total };
   }
 
+  // Updates an unchanged plan and queues cancellation notifications atomically.
   async update(plan: Plan, data: Prisma.PlanUncheckedUpdateInput) {
     return this.prisma.$transaction(async transaction => {
       const updated = await transaction.plan.updateMany({
@@ -64,6 +69,7 @@ export class PlanRepository {
     });
   }
 
+  // Deletes a plan only if its recorded version and status still match.
   async remove(plan: Plan) {
     const deleted = await this.prisma.plan.deleteMany({
       where: { id: plan.id, organizerId: plan.organizerId, updatedAt: plan.updatedAt, status: plan.status },
